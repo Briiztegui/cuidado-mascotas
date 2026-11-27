@@ -70,16 +70,18 @@ export const serviciosAPI = {
 };
 
 export const solicitudesAPI = {
-  crear: (payload) =>
-    peticionApi("/solicitudes", {
-      method: "POST",
-      body: JSON.stringify(payload)
-    }),
-  cambiarEstado: (id, estado) =>
-    peticionApi(`/solicitudes/${id}/estado`, {
-      method: "PUT",
-      body: JSON.stringify({ estado })
-    })
+    crear: (payload) =>
+        peticionApi("/solicitudes", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        }),
+    cambiarEstado: (id, estado) =>
+        peticionApi(`/solicitudes/${id}/estado`, {
+            method: "PUT",
+            body: JSON.stringify({ estado })
+        }),
+    listarPorProfesional: (id) => peticionApi(`/solicitudes/profesional/${id}`),
+    listarPorCliente: (id) => peticionApi(`/solicitudes/cliente/${id}`)
 };
 
 export const resenasAPI = {
