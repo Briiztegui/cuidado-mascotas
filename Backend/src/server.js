@@ -284,9 +284,9 @@ app.post("/api/resenas", async (req, res) => {
       });
     }
 
-    const resenaExistente = await Resena.findOne({ solicitud });
+    const resenaExistente = await Resena.findOne({ cliente, profesional });
     if (resenaExistente) {
-      return res.status(400).json({ mensaje: "Ya existe una reseña para esta solicitud." });
+      return res.status(400).json({ mensaje: "Ya dejaste una reseña para este profesional." });
     }
 
     const nuevaResena = new Resena({ solicitud, profesional, cliente, puntaje, comentario });
