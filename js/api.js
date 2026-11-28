@@ -51,7 +51,19 @@ export const serviciosAPI = {
   listar: (queryString = "") =>
     peticionApi(`/servicios${queryString ? `?${queryString}` : ""}`),
   crear: (payload) =>
-    peticionApi("/servicios", { method: "POST", body: JSON.stringify(payload) })
+    peticionApi("/servicios", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
+  actualizarDisponibilidad: (id, payload) =>
+    peticionApi(`/servicios/${id}/disponibilidad`, {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    }),
+  eliminar: (id) =>
+    peticionApi(`/servicios/${id}`, {
+      method: "DELETE"
+    })
 };
 
 export const solicitudesAPI = {

@@ -5,6 +5,7 @@ const solicitudSchema = new mongoose.Schema({
   profesional: { type: mongoose.Schema.Types.ObjectId, ref: "Profesional", required: true },
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: "Usuario", required: true },
   descripcion: { type: String, required: true },
+  fechaServicio: { type: String },
   diaFranja: { type: String },
   fecha: { type: Date, default: Date.now },
   estado: {
