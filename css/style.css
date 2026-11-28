@@ -126,3 +126,9 @@ h1, h2, h3, h4 {
 #serviciosActivos h3 {
     color: var(--color-turquesa-oscuro);
 }
+
+.calendario-grilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}

@@ -129,13 +129,15 @@ app.post("/api/profesionales", async (req, res) => {
 // Servicios
 app.get("/api/servicios", async (req, res) => {
   try {
-    const { categoria, precioMax, estrellasMin } = req.query;
+    const { categoria, precioMax, estrellasMin, profesional } = req.query;
     const filtro = {};
     if (categoria) filtro.categoria = categoria;
     if (precioMax) filtro.precio = { $lte: Number(precioMax) };
+    if (profesional) filtro.profesional = profesional;
 
     let servicios = await Servicio.find(filtro).populate({
       path: "profesional",
+      select: "usuario zona disponibilidadSemanal calificacionPromedio",
       populate: { path: "usuario", select: "nombre" }
     });
 
@@ -156,6 +158,41 @@ app.post("/api/servicios", async (req, res) => {
     const nuevoServicio = new Servicio(req.body);
     await nuevoServicio.save();
     res.status(201).json(nuevoServicio);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.put("/api/servicios/:id/disponibilidad", async (req, res) => {
+  try {
+    const { diasDisponibles, fechasBloqueadas } = req.body;
+    if (!Array.isArray(diasDisponibles) || !Array.isArray(fechasBloqueadas)) {
+      return res.status(400).json({ mensaje: "La disponibilidad debe enviarse como listas." });
+    }
+
+    const servicio = await Servicio.findByIdAndUpdate(
+      req.params.id,
+      { diasDisponibles, fechasBloqueadas },
+      { new: true, runValidators: true }
+    );
+    if (!servicio) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado" });
+    }
+
+    res.json(servicio);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.delete("/api/servicios/:id", async (req, res) => {
+  try {
+    const servicio = await Servicio.findByIdAndDelete(req.params.id);
+    if (!servicio) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado" });
+    }
+
+    res.json({ mensaje: "Servicio eliminado correctamente" });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }

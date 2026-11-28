@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const solicitudSchema = new mongoose.Schema({
   servicio: { type: mongoose.Schema.Types.ObjectId, ref: "Servicio", required: true },
-  profesional: { type: mongoose.Schema.Types.ObjectId, ref: "Profesional", required: true },
+  profesional: { type: mongoose.Schema.Types.ObjectId, ref: "Oferente", required: true },
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: "Usuario", required: true },
   descripcion: { type: String, required: true },
   diaFranja: { type: String },
