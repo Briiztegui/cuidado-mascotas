@@ -49,6 +49,16 @@ function obtenerDiaSemana(fecha) {
   return DIAS_SEMANA[new Date(`${fecha}T00:00:00.000Z`).getUTCDay()];
 }
 
+function servicioTieneDiaDisponible(diasDisponibles = [], nombreDia = "") {
+  const diaObjetivo = String(nombreDia || "").trim().toLowerCase();
+  if (!diaObjetivo) return false;
+
+  return (Array.isArray(diasDisponibles) ? diasDisponibles : []).some((item) => {
+    const parteDia = String(item || "").split(/\s*-\s*/)[0].trim().toLowerCase();
+    return parteDia === diaObjetivo;
+  });
+}
+
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -279,7 +289,7 @@ app.post("/api/solicitudes", async (req, res) => {
       return res.status(409).json({ mensaje: "Ese día ya no está disponible para este servicio." });
     }
 
-    if (!(servicio.diasDisponibles || []).includes(obtenerDiaSemana(fechaServicio))) {
+    if (!servicioTieneDiaDisponible(servicio.diasDisponibles, obtenerDiaSemana(fechaServicio))) {
       return res.status(409).json({ mensaje: "El servicio no está disponible ese día de la semana." });
     }
 
@@ -332,10 +342,20 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
         return res.status(409).json({ mensaje: "Solo se pueden aceptar solicitudes pendientes." });
       }
 
+      const servicioActual = await Servicio.findById(solicitud.servicio);
+      if (!servicioActual) {
+        return res.status(404).json({ mensaje: "Servicio no encontrado." });
+      }
+      if ((servicioActual.fechasBloqueadas || []).includes(fechaServicio)) {
+        return res.status(409).json({ mensaje: "Ese día ya no está disponible para este servicio." });
+      }
+      if (!servicioTieneDiaDisponible(servicioActual.diasDisponibles, obtenerDiaSemana(fechaServicio))) {
+        return res.status(409).json({ mensaje: "El servicio no está disponible ese día de la semana." });
+      }
+
       const servicio = await Servicio.findOneAndUpdate(
         {
           _id: solicitud.servicio,
-          diasDisponibles: obtenerDiaSemana(fechaServicio),
           fechasBloqueadas: { $ne: fechaServicio }
         },
         { $addToSet: { fechasBloqueadas: fechaServicio } },
@@ -343,14 +363,8 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
       );
 
       if (!servicio) {
-        const servicioExistente = await Servicio.findById(solicitud.servicio);
-        if (!servicioExistente) {
-          return res.status(404).json({ mensaje: "Servicio no encontrado." });
-        }
         return res.status(409).json({
-          mensaje: (servicioExistente.fechasBloqueadas || []).includes(fechaServicio)
-            ? "Ese día ya no está disponible para este servicio."
-            : "El servicio no está disponible ese día de la semana."
+          mensaje: "Ese día ya no está disponible para este servicio."
         });
       }
 

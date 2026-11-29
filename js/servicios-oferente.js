@@ -18,7 +18,7 @@ const serviciosActivos = document.getElementById("serviciosActivos");
 const mensajeSinServicios = document.getElementById("mensajeSinServicios");
 const alertaServicios = document.getElementById("alerta-servicios");
 const tituloPanel = document.getElementById("titulo-panel-oferente");
-const diasDisponibles = document.querySelectorAll('input[name="diasDisponibles"]');
+const contenedorDiasServicio = document.getElementById("contenedorDiasServicio");
 const modalCalendario = document.getElementById("modalCalendario");
 const tituloCalendario = document.getElementById("tituloCalendario");
 const calendario = document.getElementById("calendario");
@@ -50,9 +50,8 @@ function formatearCategoria(valor) {
   const clave = String(valor || "").trim().toLowerCase();
   const categorias = {
     paseo: "Paseo",
-    guarderia: "Pet sitting / Guardería",
-    "pet sitting": "Pet sitting",
-    veterinaria: "Veterinaria"
+    guarderia: "Pget sittin / Guardería",
+    veterinaria: "Veterinaria a domicilio"
   };
 
   return categorias[clave] || valor || "General";
@@ -68,6 +67,20 @@ function obtenerRutaPerfilOferente() {
   return new URL("perfil-oferente.html", window.location.href).href;
 }
 
+function extraerPerfil(resp) {
+  if (!resp || typeof resp !== "object") return null;
+  if (resp.profesional && typeof resp.profesional === "object") return resp.profesional;
+  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) return resp.data;
+  return resp._id ? resp : null;
+}
+
+function extraerListaProfesionales(lista) {
+  if (Array.isArray(lista)) return lista;
+  if (Array.isArray(lista?.profesionales)) return lista.profesionales;
+  if (Array.isArray(lista?.data)) return lista.data;
+  return [];
+}
+
 async function resolverProfesionalId() {
   if (profesionalIdActual) return profesionalIdActual;
 
@@ -76,9 +89,7 @@ async function resolverProfesionalId() {
 
   try {
     const respuesta = await profesionalesAPI.listar();
-    const profesionales = Array.isArray(respuesta)
-      ? respuesta
-      : respuesta.profesionales || respuesta.data || [];
+    const profesionales = extraerListaProfesionales(respuesta);
 
     const encontrado = profesionales.find(
       (profesional) =>
@@ -95,6 +106,121 @@ async function resolverProfesionalId() {
   }
 
   return profesionalIdActual;
+}
+
+async function obtenerPerfilOferente() {
+  const profesionalId = await resolverProfesionalId();
+  const usuarioId = String(usuarioLogueado?._id ?? usuarioLogueado?.id ?? "");
+
+  if (profesionalId) {
+    try {
+      const resp = await profesionalesAPI.obtenerPorId(profesionalId);
+      const perfilDirecto = extraerPerfil(resp);
+      if (perfilDirecto) return perfilDirecto;
+    } catch {
+      // Si falla por ID puntual, intentamos buscar en el listado general
+    }
+  }
+
+  if (usuarioId) {
+    const lista = await profesionalesAPI.listar();
+    const profesionales = extraerListaProfesionales(lista);
+    return (
+      profesionales.find((p) => obtenerIdRef(p.usuario) === usuarioId) || null
+    );
+  }
+
+  return null;
+}
+
+function agruparDisponibilidadPorDia(disponibilidadSemanal = []) {
+  const mapa = new Map();
+
+  for (const item of disponibilidadSemanal) {
+    const texto = String(item || "").trim();
+    if (!texto) continue;
+
+    // Soporta formatos como "Martes - Noche" o solo "Martes"
+    const partes = texto.split(/\s*-\s*/);
+    const dia = partes[0]?.trim();
+    const franja = partes.slice(1).join(" - ").trim();
+
+    if (!dia) continue;
+    if (!mapa.has(dia)) mapa.set(dia, []);
+    if (franja && !mapa.get(dia).includes(franja)) {
+      mapa.get(dia).push(franja);
+    }
+  }
+
+  return mapa;
+}
+
+function renderizarOpcionesDiasServicio(disponibilidadSemanal = []) {
+  if (!contenedorDiasServicio) return;
+  contenedorDiasServicio.textContent = "";
+
+  const agrupado = agruparDisponibilidadPorDia(disponibilidadSemanal);
+
+  if (agrupado.size === 0) {
+    const aviso = document.createElement("div");
+    aviso.className = "alert alert-warning py-2 px-3 small mb-0";
+    aviso.innerHTML =
+      'No tenés días configurados en tu perfil. <a href="perfil-oferente.html" class="alert-link">Configurá tu disponibilidad acá</a> antes de publicar.';
+    contenedorDiasServicio.appendChild(aviso);
+    return;
+  }
+
+  agrupado.forEach((franjas, dia) => {
+    const fila = document.createElement("div");
+    fila.className = "border rounded-3 p-2 bg-white";
+
+    const tituloDia = document.createElement("div");
+    tituloDia.className = "fw-semibold small mb-1";
+    tituloDia.textContent = dia;
+    fila.appendChild(tituloDia);
+
+    const opcionesWrap = document.createElement("div");
+    opcionesWrap.className = "d-flex flex-wrap gap-3";
+
+    const itemsArenderizar = franjas.length > 0 ? franjas : [""];
+
+    itemsArenderizar.forEach((franja, idx) => {
+      const valor = franja ? `${dia} - ${franja}` : dia;
+      const etiquetaTexto = franja || dia;
+      const idCheckbox = `disp-srv-${dia.toLowerCase().replace(/\s+/g, "-")}-${idx}`;
+
+      const checkDiv = document.createElement("div");
+      checkDiv.className = "form-check";
+
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.className = "form-check-input";
+      input.name = "diasDisponibles";
+      input.id = idCheckbox;
+      input.value = valor;
+
+      const label = document.createElement("label");
+      label.className = "form-check-label small";
+      label.htmlFor = idCheckbox;
+      label.textContent = etiquetaTexto;
+
+      checkDiv.append(input, label);
+      opcionesWrap.appendChild(checkDiv);
+    });
+
+    fila.appendChild(opcionesWrap);
+    contenedorDiasServicio.appendChild(fila);
+  });
+}
+
+async function cargarDisponibilidadDesdePerfil() {
+  try {
+    const perfil = await obtenerPerfilOferente();
+    renderizarOpcionesDiasServicio(perfil?.disponibilidadSemanal || []);
+  } catch (error) {
+    console.warn("No se pudo cargar la disponibilidad del perfil:", error);
+    renderizarOpcionesDiasServicio([]);
+  }
 }
 
 async function exigirPerfilProfesional() {
@@ -358,7 +484,9 @@ function mostrarCalendario() {
     const fechasDelServicio = Array.isArray(servicioSeleccionado.fechasBloqueadas)
       ? servicioSeleccionado.fechasBloqueadas
       : [];
-    const diaDisponible = diasDelServicio.includes(nombreDiaCompleto);
+    const diaDisponible = diasDelServicio.some(
+      (item) => String(item).split(/\s*-\s*/)[0].trim() === nombreDiaCompleto
+    );
     const bloqueado = fechasDelServicio.includes(fechaTexto);
 
     botonDia.classList.add(
@@ -422,9 +550,9 @@ formularioServicio?.addEventListener("submit", async (evento) => {
     return;
   }
 
-  const diasSeleccionados = Array.from(diasDisponibles)
-    .filter((dia) => dia.checked)
-    .map((dia) => dia.value);
+  const diasSeleccionados = Array.from(
+    document.querySelectorAll('#contenedorDiasServicio input[name="diasDisponibles"]:checked')
+  ).map((input) => input.value);
 
   const payload = {
     nombre: nombreServicio.value.trim(),
@@ -461,5 +589,5 @@ formularioServicio?.addEventListener("submit", async (evento) => {
     tituloPanel.textContent = `Mis servicios — ${usuarioLogueado.nombre}`;
   }
 
-  await cargarMisServicios();
+  await Promise.all([cargarDisponibilidadDesdePerfil(), cargarMisServicios()]);
 })();

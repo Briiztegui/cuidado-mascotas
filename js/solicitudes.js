@@ -9,6 +9,7 @@ import { solicitudesAPI, resenasAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 
 const ESTADOS_CONOCIDOS = ["pendiente", "aceptada", "rechazada", "completada"];
+const FRANJAS_POR_DEFECTO = ["Mañana", "Tarde", "Noche"];
 
 const esc = (texto) => {
   const div = document.createElement("div");
@@ -43,6 +44,37 @@ const hoyISO = () => {
   const mes = String(d.getMonth() + 1).padStart(2, "0");
   const dia = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mes}-${dia}`;
+};
+
+const parsearDisponibilidadServicio = (diasDisponibles = []) => {
+  const mapa = new Map();
+
+  for (const item of Array.isArray(diasDisponibles) ? diasDisponibles : []) {
+    const texto = String(item || "").trim();
+    if (!texto) continue;
+
+    // Soporta "Martes - Noche" o "Martes"
+    const partes = texto.split(/\s*-\s*/);
+    const dia = partes[0]?.trim();
+    const franja = partes.slice(1).join(" - ").trim();
+
+    if (!dia) continue;
+    if (!mapa.has(dia)) mapa.set(dia, []);
+    if (franja && !mapa.get(dia).includes(franja)) {
+      mapa.get(dia).push(franja);
+    }
+  }
+
+  return mapa;
+};
+
+const obtenerNombreDiaDesdeISO = (fechaTexto) => {
+  if (!fechaTexto) return "";
+  const [anio, mes, dia] = fechaTexto.split("-").map(Number);
+  if (!anio || !mes || !dia) return "";
+  const fecha = new Date(anio, mes - 1, dia);
+  const nombreEnMinuscula = fecha.toLocaleDateString("es-AR", { weekday: "long" });
+  return nombreEnMinuscula.charAt(0).toUpperCase() + nombreEnMinuscula.slice(1);
 };
 
 const badgeEstado = (estado) => {
@@ -214,6 +246,39 @@ const cargarVistaCliente = async () => {
 let modalBootstrap = null;
 let mesCalendarioSolicitud = new Date();
 
+function actualizarFranjasParaFecha(fechaTexto) {
+  const selectFranja = document.getElementById("franjaHoraria");
+  const formulario = document.getElementById("formNuevaSolicitud");
+  if (!selectFranja || !formulario) return;
+
+  const valorPrevio = selectFranja.value;
+  const diasDisponibles = JSON.parse(formulario.dataset.diasDisponibles || "[]");
+  const mapaDisponibilidad = parsearDisponibilidadServicio(diasDisponibles);
+  const nombreDia = obtenerNombreDiaDesdeISO(fechaTexto);
+
+  let opcionesFranja = [];
+
+  if (nombreDia && mapaDisponibilidad.has(nombreDia)) {
+    const franjasDelDia = mapaDisponibilidad.get(nombreDia);
+    opcionesFranja = franjasDelDia.length > 0 ? franjasDelDia : FRANJAS_POR_DEFECTO;
+  } else {
+    // Si aún no se eligió día, mostramos las franjas presentes en todo el servicio o las generales
+    const todasLasFranjas = [...new Set([...mapaDisponibilidad.values()].flat())];
+    opcionesFranja = todasLasFranjas.length > 0 ? todasLasFranjas : FRANJAS_POR_DEFECTO;
+  }
+
+  selectFranja.innerHTML = `
+    <option value="">Elegí una franja</option>
+    ${opcionesFranja.map((franja) => `<option value="${esc(franja)}">${esc(franja)}</option>`).join("")}
+  `;
+
+  if (opcionesFranja.includes(valorPrevio)) {
+    selectFranja.value = valorPrevio;
+  } else if (nombreDia && opcionesFranja.length === 1) {
+    selectFranja.value = opcionesFranja[0];
+  }
+}
+
 const asegurarModal = () => {
   let modal = document.getElementById("modalSolicitud");
   if (modal) return modal;
@@ -225,11 +290,8 @@ const asegurarModal = () => {
   modal.setAttribute("aria-labelledby", "tituloModalSolicitud");
   modal.setAttribute("aria-hidden", "true");
   modal.innerHTML = `
-
     <div class="modal-dialog modal-dialog-centered modal-lg">
-
       <div class="modal-content rounded-4">
-
         <form id="formNuevaSolicitud" novalidate>
           <div class="modal-header">
             <h2 class="modal-title h5" id="tituloModalSolicitud">Solicitar servicio</h2>
@@ -255,33 +317,46 @@ const asegurarModal = () => {
                 <label for="franjaHoraria" class="form-label">Franja horaria</label>
                 <select id="franjaHoraria" class="form-select" required>
                   <option value="">Elegí una franja</option>
-                  <option value="Mañana">Mañana</option>
-                  <option value="Tarde">Tarde</option>
-                  <option value="Noche">Noche</option>
                 </select>
+                <div class="form-text">Se habilitan las franjas correspondientes al día seleccionado.</div>
               </div>
-
             </div>
 
-            <p id="disponibilidadServicio" class="form-text mb-0"></p>
+            <p id="disponibilidadServicio" class="form-text mt-3 mb-0"></p>
             <div id="alertaModalSolicitud" class="mt-3"></div>
-
           </div>
 
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" class="btn sol-naranja rounded-pill" id="btnEnviarSolicitud">Enviar solicitud</button>
           </div>
-
         </form>
-
       </div>
-
     </div>
   `;
   document.body.appendChild(modal);
 
   modal.querySelector("#formNuevaSolicitud").addEventListener("submit", enviarSolicitud);
+  modal.querySelector("#franjaHoraria").addEventListener("change", () => {
+    const fechaInput = document.getElementById("fechaSolicitud");
+    const selectFranja = document.getElementById("franjaHoraria");
+    const formulario = document.getElementById("formNuevaSolicitud");
+
+    if (fechaInput?.value && formulario && selectFranja?.value) {
+      const mapaDisponibilidad = parsearDisponibilidadServicio(
+        JSON.parse(formulario.dataset.diasDisponibles || "[]")
+      );
+      const nombreDia = obtenerNombreDiaDesdeISO(fechaInput.value);
+      const franjasDelDia = mapaDisponibilidad.get(nombreDia) || [];
+
+      if (franjasDelDia.length > 0 && !franjasDelDia.includes(selectFranja.value)) {
+        fechaInput.value = "";
+      }
+    }
+
+    renderizarCalendarioSolicitud();
+  });
+
   return modal;
 };
 
@@ -294,6 +369,8 @@ function renderizarCalendarioSolicitud() {
 
   const diasDisponibles = JSON.parse(formulario.dataset.diasDisponibles || "[]");
   const fechasBloqueadas = JSON.parse(formulario.dataset.fechasBloqueadas || "[]");
+  const mapaDisponibilidad = parsearDisponibilidadServicio(diasDisponibles);
+  const franjaElegida = document.getElementById("franjaHoraria")?.value || "";
   const anio = mesCalendarioSolicitud.getFullYear();
   const mes = mesCalendarioSolicitud.getMonth();
   const primerDia = new Date(anio, mes, 1).getDay();
@@ -313,11 +390,17 @@ function renderizarCalendarioSolicitud() {
       String(mes + 1).padStart(2, "0"),
       String(dia).padStart(2, "0")
     ].join("-");
-    const nombreEnMinuscula = fecha.toLocaleDateString("es-AR", { weekday: "long" });
-    const nombreDia = nombreEnMinuscula.charAt(0).toUpperCase() + nombreEnMinuscula.slice(1);
+    const nombreDia = obtenerNombreDiaDesdeISO(fechaTexto);
+    const franjasDelDia = mapaDisponibilidad.get(nombreDia) || [];
+    const coincideFranja =
+      !franjaElegida ||
+      franjasDelDia.length === 0 ||
+      franjasDelDia.includes(franjaElegida);
+
     const disponible =
       fechaTexto >= hoyISO() &&
-      diasDisponibles.includes(nombreDia) &&
+      mapaDisponibilidad.has(nombreDia) &&
+      coincideFranja &&
       !fechasBloqueadas.includes(fechaTexto);
     const clase = disponible ? "btn-success" : "btn-secondary";
     const seleccionado = fechaInput.value === fechaTexto ? "active" : "";
@@ -359,6 +442,7 @@ function renderizarCalendarioSolicitud() {
   contenedor.querySelectorAll("[data-fecha]").forEach((boton) => {
     boton.addEventListener("click", () => {
       fechaInput.value = boton.dataset.fecha;
+      actualizarFranjasParaFecha(fechaInput.value);
       renderizarCalendarioSolicitud();
     });
   });
@@ -414,8 +498,14 @@ const enviarSolicitud = async (evento) => {
   }
 };
 
-export function abrirModalSolicitud({ servicioId, profesionalId, servicioNombre = "", profesionalNombre = "", diasDisponibles = [],
-  fechasBloqueadas = [],}) {
+export function abrirModalSolicitud({
+  servicioId,
+  profesionalId,
+  servicioNombre = "",
+  profesionalNombre = "",
+  diasDisponibles = [],
+  fechasBloqueadas = []
+}) {
   const modal = asegurarModal();
   const formulario = modal.querySelector("#formNuevaSolicitud");
 
@@ -426,11 +516,12 @@ export function abrirModalSolicitud({ servicioId, profesionalId, servicioNombre 
   formulario.dataset.fechasBloqueadas = JSON.stringify(fechasBloqueadas);
 
   const textoDias = diasDisponibles.length
-  ? diasDisponibles.join(", ")
-  : "Todavía no se indicaron días disponibles para este servicio.";
+    ? diasDisponibles.join(", ")
+    : "Todavía no se indicaron días disponibles para este servicio.";
 
   modal.querySelector("#disponibilidadServicio").textContent =
-  `Días disponibles: ${textoDias}`;
+    `Disponibilidad del servicio: ${textoDias}`;
+  actualizarFranjasParaFecha("");
   mesCalendarioSolicitud = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   renderizarCalendarioSolicitud();
   modal.querySelector("#alertaModalSolicitud").innerHTML = "";
