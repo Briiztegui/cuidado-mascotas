@@ -1,0 +1,136 @@
+/* =========================================================
+   ESTILOS DEL MÓDULO DE SOLICITUDES - HUELLITAS (.sol-)
+   Complemento a Bootstrap 5 y css/estilo.css
+   ========================================================= */
+
+.sol-seccion {
+    background-color: var(--color-fondo);
+}
+
+.sol-tarjeta,
+.sol-card {
+    background-color: #ffffff;
+    border: 1.5px solid var(--color-crema);
+    border-top: 4px solid var(--color-turquesa);
+    border-radius: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.sol-tarjeta:hover,
+.sol-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-turquesa);
+    box-shadow: 0 0.5rem 1.25rem rgba(43, 38, 35, 0.08);
+}
+
+.sol-estado {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.sol-descripcion {
+    color: var(--color-texto);
+    font-size: 0.96rem;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.sol-horario {
+    color: #6c625b;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Badges de estado alineados con la paleta de Huellitas */
+.sol-badge-pendiente {
+    background-color: var(--color-amarillo);
+    color: var(--color-texto);
+}
+
+.sol-pendiente {
+    background-color: var(--color-amarillo);
+    color: var(--color-texto);
+}
+
+.sol-badge-aceptada {
+    background-color: var(--color-turquesa);
+    color: #ffffff;
+}
+
+.sol-aceptada {
+    background-color: var(--color-turquesa-oscuro);
+    color: #ffffff;
+}
+
+.sol-badge-rechazada {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.sol-rechazada {
+    background-color: #f6d9d3;
+    color: #a63f2e;
+}
+
+.sol-badge-completada {
+    background-color: var(--color-naranja);
+    color: #ffffff;
+}
+
+.sol-completada {
+    background-color: var(--color-crema);
+    color: var(--color-texto);
+}
+
+.sol-naranja {
+    background-color: var(--color-naranja);
+    border-color: var(--color-naranja);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.sol-naranja:hover,
+.sol-naranja:focus {
+    background-color: var(--color-naranja-hover);
+    border-color: var(--color-naranja-hover);
+    color: #ffffff;
+}
+
+/* Botón condicional de WhatsApp (solo cuando estado === "aceptada") */
+.sol-btn-whatsapp {
+    background-color: #198754;
+    border-color: #198754;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.sol-btn-whatsapp:hover,
+.sol-btn-whatsapp:focus {
+    background-color: #157347;
+    border-color: #146c43;
+    color: #ffffff;
+}
+
+/* Acciones del oferente */
+.sol-acciones-oferente .btn {
+    font-weight: 700;
+    font-size: 0.82rem;
+}
+
+/* Estado vacío dentro de los contenedores */
+.sol-vacio {
+    background-color: var(--color-fondo);
+    border: 1.5px dashed var(--color-crema);
+    border-radius: 1.15rem;
+}
+
+#contenedorMisSolicitudes > p:only-child {
+    background-color: var(--color-fondo);
+    border: 1.5px dashed var(--color-crema);
+    border-radius: 1rem;
+}

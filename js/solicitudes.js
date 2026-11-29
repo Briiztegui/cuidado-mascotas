@@ -3,6 +3,7 @@
  * - Cliente: envía el formulario de reserva (descripción de la mascota, día/franja horaria) con solicitudesAPI.crear().
  * - Oferente: lista las solicitudes recibidas en panel-oferente.html y permite cambiar estados ('aceptada', 'rechazada', 'completada') con solicitudesAPI.cambiarEstado().
  * - Regla crítica: en mis-solicitudes.html, muestra el botón/contacto de WhatsApp del oferente ÚNICAMENTE cuando estado === 'aceptada'.
+<<<<<<< HEAD
  */
 /**
  * MÓDULO 6: Flujo de Solicitudes y WhatsApp Condicional (Integrante 6)
@@ -15,6 +16,8 @@
  * - Cliente: envía el formulario de reserva (descripción de la mascota, día/franja horaria) con solicitudesAPI.crear().
  * - Oferente: lista las solicitudes recibidas en panel-oferente.html y permite cambiar estados ('aceptada', 'rechazada', 'completada') con solicitudesAPI.cambiarEstado().
  * - Regla crítica: en mis-solicitudes.html, muestra el botón/contacto de WhatsApp del oferente ÚNICAMENTE cuando estado === 'aceptada'.
+=======
+>>>>>>> alex-solicitudes
  *
  * Uso desde otros módulos (por ejemplo, el buscador de Mela):
  *   import { abrirModalSolicitud } from "./solicitudes.js";
@@ -380,7 +383,10 @@ const enviarSolicitud = async (evento) => {
     const dia = document.getElementById("fechaSolicitud").value;
     const franja = document.getElementById("franjaHoraria").value;
     const diaFranja = [dia, franja].filter(Boolean).join(" - ");
+<<<<<<< HEAD
 
+=======
+>>>>>>> alex-solicitudes
     if (usuario?.rol !== "cliente") {
         mostrarMensaje(alerta, "Solo los clientes pueden solicitar servicios.", "warning");
         return;
@@ -442,4 +448,8 @@ export function abrirModalSolicitud({ servicioId, profesionalId, servicioNombre 
 // ---------------------------------------------------------------
 
 cargarVistaCliente();
+<<<<<<< HEAD
 cargarVistaOferente();
+=======
+cargarVistaOferente();
+>>>>>>> alex-solicitudes
