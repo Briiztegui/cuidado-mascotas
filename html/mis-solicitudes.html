@@ -1,35 +1,122 @@
-<!-- 
-    VISTA OFERENTE: Panel de Control Principal (Integrantes 4, 6 y 7)
-    - Sección 1 (Integrante 4): Formulario para cargar servicios y listado de servicios propios.
-    - Sección 2 (Integrante 6): Listado de solicitudes recibidas con botones para aceptar, rechazar o marcar como completada (+ badge de nuevas).
-    - Sección 3 (Integrante 7): Resumen de estadísticas (cantidad de servicios, solicitudes por estado, promedio) y reseñas recibidas.
--->
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Mis solicitudes | Huellitas</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <script type="module" src="../js/auth-guard.js"></script>
-        <link rel="stylesheet" href="../css/solicitudes.css" />
-    </head>
-    <body class="bg-light">
-        <header id="navbarContainer"></header>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Solicitudes | Huellitas</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/estilo.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/solicitudes.css" />
+    <script type="module" src="../js/auth-guard.js"></script>
+</head>
+<body class="sol-seccion">
+    <header id="navbarContainer"></header>
 
-        <main class="container py-4">
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                <h1 class="h3 fw-bold mb-0">Mis solicitudes</h1>
-                <a href="explorar-cliente.html" class="btn btn-outline-primary btn-sm rounded-pill">Buscar otro servicio</a>
+    <section class="brand-banner py-4 mb-4">
+        <div class="container">
+            <h1 class="font-brand display-6 mb-1">Mis solicitudes</h1>
+            <p class="mb-0 text-secondary">
+                Consultá el estado de tus reservas y accedé al contacto directo cuando sean aceptadas.
+            </p>
+        </div>
+    </section>
+
+    <main class="container pb-5">
+        <section class="card filter-card shadow-sm mb-4" aria-labelledby="titulo-solicitudes">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="font-brand h4 mb-0" id="titulo-solicitudes">Tus solicitudes</h2>
+                    <button
+                        type="button"
+                        class="btn btn-pet-primary rounded-pill px-4"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalNuevaSolicitud"
+                    >
+                        Nueva solicitud
+                    </button>
+                </div>
+
+                <div id="alertaMisSolicitudes" class="mb-3"></div>
+                <div id="contenedorMisSolicitudes" class="row g-3"></div>
             </div>
+        </section>
+    </main>
 
-            <div id="alertaMisSolicitudes" class="mb-3"></div>
-            <div id="contenedorMisSolicitudes" class="row g-3">
-                <p class="text-secondary">Cargando tus solicitudes...</p>
+    <!-- Modal de reserva para el cliente -->
+    <div
+        class="modal fade"
+        id="modalNuevaSolicitud"
+        tabindex="-1"
+        aria-labelledby="modalNuevaSolicitudLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content card-huellitas border-0 shadow">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 mb-0" id="modalNuevaSolicitudLabel">Reservar servicio de cuidado</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="formNuevaSolicitud" novalidate>
+                    <div class="modal-body">
+                        <div id="alertaModalSolicitud" class="mb-3"></div>
+
+                        <div class="mb-3">
+                            <label for="descripcionMascota" class="form-label">Descripción de la mascota</label>
+                            <textarea
+                                id="descripcionMascota"
+                                name="descripcionMascota"
+                                class="form-control input-huellitas"
+                                rows="3"
+                                placeholder="Ej: Perro mestizo de 8 kg, tranquilo, necesita paseo y agua fresca."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fechaSolicitud" class="form-label">Día</label>
+                            <input
+                                type="date"
+                                id="fechaSolicitud"
+                                name="fechaSolicitud"
+                                class="form-control input-huellitas"
+                                required
+                            />
+                        </div>
+
+                        <div class="mb-0">
+                            <label for="franjaHoraria" class="form-label">Franja horaria</label>
+                            <select id="franjaHoraria" name="franjaHoraria" class="form-select input-huellitas" required>
+                                <option value="">Seleccioná una franja horaria</option>
+                                <option value="Mañana (08:00 - 12:00)">Mañana (08:00 - 12:00)</option>
+                                <option value="Mediodía (12:00 - 15:00)">Mediodía (12:00 - 15:00)</option>
+                                <option value="Tarde (15:00 - 19:00)">Tarde (15:00 - 19:00)</option>
+                                <option value="Noche (19:00 - 22:00)">Noche (19:00 - 22:00)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-turquesa-outline rounded-pill px-3" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="btnEnviarSolicitud" class="btn btn-naranja-huellitas rounded-pill px-4">
+                            Enviar solicitud
+                        </button>
+                    </div>
+                </form>
             </div>
-        </main>
+        </div>
+    </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script type="module" src="../js/solicitudes.js"></script>
-    </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/solicitudes.js"></script>
+</body>
 </html>
