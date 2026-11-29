@@ -1,15 +1,12 @@
 /**
- * MÓDULO 4: Gestión de Servicios del Oferente (Integrante 4)
- * - Maneja el formulario para crear nuevos servicios de cuidado de mascotas (nombre, descripción, precio, categoría) con serviciosAPI.crear().
- * - Lista en panel-oferente.html los servicios activos cargados por este profesional.
+ * MÓDULO 4: Gestión de servicios del oferente.
  */
 
-/*
- VARIABLES
-*/
-
-import { CONFIG, STORAGE_KEYS } from "./config.js";
+import { STORAGE_KEYS } from "./config.js";
+import { profesionalesAPI, serviciosAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
+
+const usuarioLogueado = obtenerUsuario();
 
 const formularioServicio = document.getElementById("formularioServicio");
 const nombreServicio = document.getElementById("nombreServicio");
@@ -21,18 +18,24 @@ const serviciosActivos = document.getElementById("serviciosActivos");
 const mensajeSinServicios = document.getElementById("mensajeSinServicios");
 const alertaServicios = document.getElementById("alerta-servicios");
 const tituloPanel = document.getElementById("titulo-panel-oferente");
+const contenedorDiasServicio = document.getElementById("contenedorDiasServicio");
+const modalCalendario = document.getElementById("modalCalendario");
+const tituloCalendario = document.getElementById("tituloCalendario");
+const calendario = document.getElementById("calendario");
 
-const usuarioLogueado = obtenerUsuario();
-let profesionalIdActual = usuarioLogueado?.profesionalId ? String(usuarioLogueado.profesionalId) : "";
+let profesionalIdActual = usuarioLogueado?.profesionalId
+  ? String(usuarioLogueado.profesionalId)
+  : "";
 let serviciosCache = [];
-
-function obtenerApiRoot() {
-  const base = String(CONFIG?.API_URL || "http://localhost:3000/api").replace(/\/+$/, "");
-  return base.endsWith("/api") ? base : `${base}/api`;
-}
+let servicioSeleccionado = null;
+let fechaCalendario = new Date();
 
 function mostrarAlerta(mensaje, tipo = "info") {
-  if (!alertaServicios) return;
+  if (!alertaServicios) {
+    window.alert(mensaje);
+    return;
+  }
+
   alertaServicios.textContent = mensaje;
   alertaServicios.className = `alert alert-${tipo} d-block rounded-3`;
 }
@@ -43,26 +46,39 @@ function ocultarAlerta() {
   alertaServicios.textContent = "";
 }
 
-function formatearCategoria(cat) {
-  const mapa = {
+function formatearCategoria(valor) {
+  const clave = String(valor || "").trim().toLowerCase();
+  const categorias = {
     paseo: "Paseo",
-    guarderia: "Pet sitting / Guardería",
-    veterinaria: "Veterinaria"
+    guarderia: "Pget sittin / Guardería",
+    veterinaria: "Veterinaria a domicilio"
   };
-  return mapa[String(cat || "").toLowerCase()] || cat || "General";
+
+  return categorias[clave] || valor || "General";
 }
 
-function obtenerIdRef(ref) {
-  if (!ref) return "";
-  if (typeof ref === "string") return ref;
-  return String(ref._id || ref.id || "");
+function obtenerIdRef(referencia) {
+  if (!referencia) return "";
+  if (typeof referencia === "string") return referencia;
+  return String(referencia._id || referencia.id || "");
 }
 
 function obtenerRutaPerfilOferente() {
-  const enSubcarpeta =
-    window.location.pathname.includes("/paginas/") ||
-    window.location.pathname.includes("/pages/");
-  return enSubcarpeta ? "perfil-oferente.html" : "paginas/perfil-oferente.html";
+  return new URL("perfil-oferente.html", window.location.href).href;
+}
+
+function extraerPerfil(resp) {
+  if (!resp || typeof resp !== "object") return null;
+  if (resp.profesional && typeof resp.profesional === "object") return resp.profesional;
+  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) return resp.data;
+  return resp._id ? resp : null;
+}
+
+function extraerListaProfesionales(lista) {
+  if (Array.isArray(lista)) return lista;
+  if (Array.isArray(lista?.profesionales)) return lista.profesionales;
+  if (Array.isArray(lista?.data)) return lista.data;
+  return [];
 }
 
 async function resolverProfesionalId() {
@@ -72,42 +88,147 @@ async function resolverProfesionalId() {
   if (!usuarioId) return "";
 
   try {
-    const resp = await fetch(`${obtenerApiRoot()}/profesionales`);
-    if (!resp.ok) return "";
-    const data = await resp.json();
-    const lista = Array.isArray(data) ? data : data.profesionales || data.data || [];
+    const respuesta = await profesionalesAPI.listar();
+    const profesionales = extraerListaProfesionales(respuesta);
 
-    const encontrado = lista.find((prof) => {
-      const idUsuarioProf = obtenerIdRef(prof.usuario);
-      return idUsuarioProf && idUsuarioProf === String(usuarioId);
-    });
+    const encontrado = profesionales.find(
+      (profesional) =>
+        obtenerIdRef(profesional.usuario) === String(usuarioId)
+    );
 
     if (encontrado?._id) {
       profesionalIdActual = String(encontrado._id);
-      if (usuarioLogueado) {
-        usuarioLogueado.profesionalId = encontrado._id;
-        localStorage.setItem(STORAGE_KEYS.USUARIO, JSON.stringify(usuarioLogueado));
-      }
-      return profesionalIdActual;
+      usuarioLogueado.profesionalId = encontrado._id;
+      localStorage.setItem(STORAGE_KEYS.USUARIO, JSON.stringify(usuarioLogueado));
     }
   } catch (error) {
-    console.warn("No se pudo resolver profesionalId automáticamente:", error);
+    console.warn("No se pudo resolver el perfil del oferente:", error);
   }
 
-  return "";
+  return profesionalIdActual;
+}
+
+async function obtenerPerfilOferente() {
+  const profesionalId = await resolverProfesionalId();
+  const usuarioId = String(usuarioLogueado?._id ?? usuarioLogueado?.id ?? "");
+
+  if (profesionalId) {
+    try {
+      const resp = await profesionalesAPI.obtenerPorId(profesionalId);
+      const perfilDirecto = extraerPerfil(resp);
+      if (perfilDirecto) return perfilDirecto;
+    } catch {
+      // Si falla por ID puntual, intentamos buscar en el listado general
+    }
+  }
+
+  if (usuarioId) {
+    const lista = await profesionalesAPI.listar();
+    const profesionales = extraerListaProfesionales(lista);
+    return (
+      profesionales.find((p) => obtenerIdRef(p.usuario) === usuarioId) || null
+    );
+  }
+
+  return null;
+}
+
+function agruparDisponibilidadPorDia(disponibilidadSemanal = []) {
+  const mapa = new Map();
+
+  for (const item of disponibilidadSemanal) {
+    const texto = String(item || "").trim();
+    if (!texto) continue;
+
+    // Soporta formatos como "Martes - Noche" o solo "Martes"
+    const partes = texto.split(/\s*-\s*/);
+    const dia = partes[0]?.trim();
+    const franja = partes.slice(1).join(" - ").trim();
+
+    if (!dia) continue;
+    if (!mapa.has(dia)) mapa.set(dia, []);
+    if (franja && !mapa.get(dia).includes(franja)) {
+      mapa.get(dia).push(franja);
+    }
+  }
+
+  return mapa;
+}
+
+function renderizarOpcionesDiasServicio(disponibilidadSemanal = []) {
+  if (!contenedorDiasServicio) return;
+  contenedorDiasServicio.textContent = "";
+
+  const agrupado = agruparDisponibilidadPorDia(disponibilidadSemanal);
+
+  if (agrupado.size === 0) {
+    const aviso = document.createElement("div");
+    aviso.className = "alert alert-warning py-2 px-3 small mb-0";
+    aviso.innerHTML =
+      'No tenés días configurados en tu perfil. <a href="perfil-oferente.html" class="alert-link">Configurá tu disponibilidad acá</a> antes de publicar.';
+    contenedorDiasServicio.appendChild(aviso);
+    return;
+  }
+
+  agrupado.forEach((franjas, dia) => {
+    const fila = document.createElement("div");
+    fila.className = "border rounded-3 p-2 bg-white";
+
+    const tituloDia = document.createElement("div");
+    tituloDia.className = "fw-semibold small mb-1";
+    tituloDia.textContent = dia;
+    fila.appendChild(tituloDia);
+
+    const opcionesWrap = document.createElement("div");
+    opcionesWrap.className = "d-flex flex-wrap gap-3";
+
+    const itemsArenderizar = franjas.length > 0 ? franjas : [""];
+
+    itemsArenderizar.forEach((franja, idx) => {
+      const valor = franja ? `${dia} - ${franja}` : dia;
+      const etiquetaTexto = franja || dia;
+      const idCheckbox = `disp-srv-${dia.toLowerCase().replace(/\s+/g, "-")}-${idx}`;
+
+      const checkDiv = document.createElement("div");
+      checkDiv.className = "form-check";
+
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.className = "form-check-input";
+      input.name = "diasDisponibles";
+      input.id = idCheckbox;
+      input.value = valor;
+
+      const label = document.createElement("label");
+      label.className = "form-check-label small";
+      label.htmlFor = idCheckbox;
+      label.textContent = etiquetaTexto;
+
+      checkDiv.append(input, label);
+      opcionesWrap.appendChild(checkDiv);
+    });
+
+    fila.appendChild(opcionesWrap);
+    contenedorDiasServicio.appendChild(fila);
+  });
+}
+
+async function cargarDisponibilidadDesdePerfil() {
+  try {
+    const perfil = await obtenerPerfilOferente();
+    renderizarOpcionesDiasServicio(perfil?.disponibilidadSemanal || []);
+  } catch (error) {
+    console.warn("No se pudo cargar la disponibilidad del perfil:", error);
+    renderizarOpcionesDiasServicio([]);
+  }
 }
 
 async function exigirPerfilProfesional() {
-  if (!usuarioLogueado) {
-    return false;
-  }
+  if (!usuarioLogueado) return false;
+  if (usuarioLogueado.rol !== "oferente") return true;
 
-  if (usuarioLogueado.rol !== "oferente") {
-    return true;
-  }
-
-  const profId = await resolverProfesionalId();
-  if (!profId) {
+  const profesionalId = await resolverProfesionalId();
+  if (!profesionalId) {
     window.location.href = obtenerRutaPerfilOferente();
     return false;
   }
@@ -120,12 +241,32 @@ function actualizarMensajeVacio() {
   mensajeSinServicios.classList.toggle("d-none", serviciosCache.length > 0);
 }
 
+function normalizarServicio(servicio) {
+  return {
+    ...servicio,
+    diasDisponibles: Array.isArray(servicio.diasDisponibles)
+      ? servicio.diasDisponibles
+      : [],
+    fechasBloqueadas: Array.isArray(servicio.fechasBloqueadas)
+      ? servicio.fechasBloqueadas
+      : []
+  };
+}
+
 function crearTarjetaServicio(servicio) {
   const columna = document.createElement("div");
   columna.classList.add("col-12", "col-md-6", "col-lg-4");
 
   const tarjeta = document.createElement("div");
-  tarjeta.classList.add("card", "filter-card", "shadow-sm", "h-100", "p-3", "d-flex", "flex-column");
+  tarjeta.classList.add(
+    "card",
+    "filter-card",
+    "shadow-sm",
+    "h-100",
+    "p-3",
+    "d-flex",
+    "flex-column"
+  );
 
   const titulo = document.createElement("h3");
   titulo.classList.add("h5");
@@ -146,29 +287,60 @@ function crearTarjetaServicio(servicio) {
   const botonEliminar = document.createElement("button");
   botonEliminar.classList.add("btn", "btn-link", "text-danger", "p-0", "align-self-start");
   botonEliminar.type = "button";
-  botonEliminar.title = "Quitar de la vista";
+  botonEliminar.title = "Eliminar servicio";
 
   const iconoEliminar = document.createElement("i");
   iconoEliminar.classList.add("bi", "bi-trash3-fill");
   botonEliminar.appendChild(iconoEliminar);
 
-  botonEliminar.addEventListener("click", () => {
-    if (confirm("¿Estás seguro de que querés quitar este servicio de la lista actual?")) {
-      const idServicio = servicio._id || servicio.id;
-      serviciosCache = serviciosCache.filter((item) =>
-        idServicio ? (item._id || item.id) !== idServicio : item !== servicio
+  botonEliminar.addEventListener("click", async () => {
+    if (!confirm("¿Estás seguro de que querés eliminar este servicio?")) return;
+
+    const servicioId = obtenerIdRef(servicio);
+    if (!servicioId) {
+      mostrarAlerta("No se pudo identificar el servicio para eliminarlo.", "danger");
+      return;
+    }
+
+    botonEliminar.disabled = true;
+    try {
+      await serviciosAPI.eliminar(servicioId);
+      serviciosCache = serviciosCache.filter(
+        (item) => obtenerIdRef(item) !== servicioId
       );
-      columna.remove();
-      actualizarMensajeVacio();
+      if (obtenerIdRef(servicioSeleccionado) === servicioId) {
+        servicioSeleccionado = null;
+      }
+      renderizarServicios(serviciosCache);
+      mostrarAlerta("Servicio eliminado correctamente.", "success");
+    } catch (error) {
+      botonEliminar.disabled = false;
+      mostrarAlerta(`No se pudo eliminar el servicio: ${error.message}`, "danger");
     }
   });
 
-  tarjeta.appendChild(titulo);
-  tarjeta.appendChild(textoDescripcion);
-  tarjeta.appendChild(textoCategoria);
-  tarjeta.appendChild(textoPrecio);
-  tarjeta.appendChild(botonEliminar);
+  const botonCalendario = document.createElement("button");
+  botonCalendario.classList.add("btn", "btn-pet-outline", "mt-2");
+  botonCalendario.type = "button";
+  botonCalendario.textContent = "Administrar disponibilidad";
+  botonCalendario.addEventListener("click", () => {
+    if (!modalCalendario || !tituloCalendario || !calendario) {
+      mostrarAlerta("No se encontró el calendario de disponibilidad.", "danger");
+      return;
+    }
 
+    servicioSeleccionado = servicio;
+    fechaCalendario = new Date();
+    tituloCalendario.textContent = `Disponibilidad: ${servicio.nombre}`;
+    mostrarCalendario();
+
+    if (window.bootstrap?.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(modalCalendario).show();
+    }
+  });
+
+  tarjeta.append(titulo, textoDescripcion, textoCategoria, textoPrecio);
+  tarjeta.append(botonEliminar, botonCalendario);
   columna.appendChild(tarjeta);
   return columna;
 }
@@ -176,52 +348,192 @@ function crearTarjetaServicio(servicio) {
 function renderizarServicios(lista) {
   if (!serviciosActivos) return;
 
-  Array.from(serviciosActivos.children).forEach((child) => {
-    if (child.id !== "mensajeSinServicios") {
-      child.remove();
-    }
+  Array.from(serviciosActivos.children).forEach((hijo) => {
+    if (hijo.id !== "mensajeSinServicios") hijo.remove();
   });
 
-  serviciosCache = Array.isArray(lista) ? [...lista] : [];
-  serviciosCache.forEach((srv) => {
-    serviciosActivos.appendChild(crearTarjetaServicio(srv));
+  serviciosCache = Array.isArray(lista) ? lista.map(normalizarServicio) : [];
+  serviciosCache.forEach((servicio) => {
+    serviciosActivos.appendChild(crearTarjetaServicio(servicio));
   });
   actualizarMensajeVacio();
 }
 
 async function cargarMisServicios() {
-  const profId = await resolverProfesionalId();
+  const profesionalId = await resolverProfesionalId();
   const usuarioId = String(usuarioLogueado?._id ?? usuarioLogueado?.id ?? "");
 
-  if (!profId && !usuarioId) {
-    actualizarMensajeVacio();
+  if (!profesionalId && !usuarioId) {
+    renderizarServicios([]);
     return;
   }
 
   try {
-    const resp = await fetch(`${obtenerApiRoot()}/servicios`);
-    if (!resp.ok) {
-      throw new Error(`Error HTTP ${resp.status}`);
-    }
+    const query = profesionalId
+      ? `profesional=${encodeURIComponent(profesionalId)}`
+      : "";
+    const respuesta = await serviciosAPI.listar(query);
+    const todos = Array.isArray(respuesta)
+      ? respuesta
+      : respuesta.servicios || respuesta.data || [];
 
-    const data = await resp.json();
-    const todos = Array.isArray(data) ? data : data.servicios || data.data || [];
-
-    const mios = todos.filter((srv) => {
-      const idProfSrv = obtenerIdRef(srv.profesional);
-      const idUsuarioSrv = obtenerIdRef(srv.usuario);
-      return (profId && idProfSrv === profId) || (usuarioId && idUsuarioSrv === usuarioId);
+    const propios = todos.filter((servicio) => {
+      const idProfesional = obtenerIdRef(servicio.profesional);
+      const idUsuario = obtenerIdRef(
+        servicio.profesional?.usuario || servicio.usuario
+      );
+      return (
+        (profesionalId && idProfesional === profesionalId) ||
+        (usuarioId && idUsuario === usuarioId)
+      );
     });
 
-    renderizarServicios(mios);
+    renderizarServicios(propios);
   } catch (error) {
-    console.error("Error al cargar servicios del oferente:", error);
-    mostrarAlerta("No se pudieron cargar tus servicios desde el servidor.", "warning");
+    console.error("Error al cargar los servicios del oferente:", error);
+    mostrarAlerta(`No se pudieron cargar tus servicios: ${error.message}`, "warning");
   }
 }
 
 function limpiarFormulario() {
   formularioServicio?.reset();
+}
+
+function mostrarCalendario() {
+  if (!calendario || !servicioSeleccionado) return;
+
+  calendario.textContent = "";
+
+  const anio = fechaCalendario.getFullYear();
+  const mes = fechaCalendario.getMonth();
+  const primerDia = new Date(anio, mes, 1).getDay();
+  const cantidadDias = new Date(anio, mes + 1, 0).getDate();
+
+  const encabezado = document.createElement("div");
+  encabezado.classList.add(
+    "d-flex",
+    "justify-content-between",
+    "align-items-center",
+    "mb-3"
+  );
+
+  const botonAnterior = document.createElement("button");
+  botonAnterior.classList.add("btn", "btn-pet-outline", "btn-sm");
+  botonAnterior.type = "button";
+  botonAnterior.textContent = "‹";
+
+  const nombreMes = document.createElement("h3");
+  nombreMes.classList.add("h5", "mb-0", "text-capitalize");
+  nombreMes.textContent = fechaCalendario.toLocaleDateString("es-AR", {
+    month: "long",
+    year: "numeric"
+  });
+
+  const botonSiguiente = document.createElement("button");
+  botonSiguiente.classList.add("btn", "btn-pet-outline", "btn-sm");
+  botonSiguiente.type = "button";
+  botonSiguiente.textContent = "›";
+
+  botonAnterior.addEventListener("click", () => {
+    fechaCalendario = new Date(anio, mes - 1, 1);
+    mostrarCalendario();
+  });
+  botonSiguiente.addEventListener("click", () => {
+    fechaCalendario = new Date(anio, mes + 1, 1);
+    mostrarCalendario();
+  });
+
+  encabezado.append(botonAnterior, nombreMes, botonSiguiente);
+  calendario.appendChild(encabezado);
+
+  const grilla = document.createElement("div");
+  grilla.classList.add("calendario-grilla", "text-center");
+
+  ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].forEach((dia) => {
+    const columna = document.createElement("div");
+    columna.classList.add("col", "fw-bold", "small");
+    columna.textContent = dia;
+    grilla.appendChild(columna);
+  });
+
+  for (let espacio = 0; espacio < primerDia; espacio += 1) {
+    grilla.appendChild(document.createElement("div"));
+  }
+
+  for (let dia = 1; dia <= cantidadDias; dia += 1) {
+    const columna = document.createElement("div");
+    columna.classList.add("col");
+
+    const botonDia = document.createElement("button");
+    botonDia.type = "button";
+    botonDia.classList.add("btn", "btn-sm", "w-100");
+    botonDia.textContent = dia;
+
+    const fecha = new Date(anio, mes, dia);
+    const fechaTexto = [
+      anio,
+      String(mes + 1).padStart(2, "0"),
+      String(dia).padStart(2, "0")
+    ].join("-");
+    const nombreDia = fecha.toLocaleDateString("es-AR", { weekday: "long" });
+    const nombreDiaCompleto =
+      nombreDia.charAt(0).toUpperCase() + nombreDia.slice(1);
+    const diasDelServicio = Array.isArray(servicioSeleccionado.diasDisponibles)
+      ? servicioSeleccionado.diasDisponibles
+      : [];
+    const fechasDelServicio = Array.isArray(servicioSeleccionado.fechasBloqueadas)
+      ? servicioSeleccionado.fechasBloqueadas
+      : [];
+    const diaDisponible = diasDelServicio.some(
+      (item) => String(item).split(/\s*-\s*/)[0].trim() === nombreDiaCompleto
+    );
+    const bloqueado = fechasDelServicio.includes(fechaTexto);
+
+    botonDia.classList.add(
+      diaDisponible && !bloqueado ? "btn-success" : "btn-secondary"
+    );
+    botonDia.disabled = !diaDisponible;
+
+    botonDia.addEventListener("click", async () => {
+      const servicioId = obtenerIdRef(servicioSeleccionado);
+      if (!servicioId) {
+        mostrarAlerta("No se pudo identificar el servicio.", "danger");
+        return;
+      }
+
+      const nuevasFechas = [...fechasDelServicio];
+      if (bloqueado) {
+        nuevasFechas.splice(nuevasFechas.indexOf(fechaTexto), 1);
+      } else {
+        nuevasFechas.push(fechaTexto);
+      }
+
+      botonDia.disabled = true;
+      try {
+        const actualizado = await serviciosAPI.actualizarDisponibilidad(
+          servicioId,
+          {
+            diasDisponibles: diasDelServicio,
+            fechasBloqueadas: nuevasFechas
+          }
+        );
+        servicioSeleccionado.diasDisponibles = actualizado.diasDisponibles;
+        servicioSeleccionado.fechasBloqueadas = actualizado.fechasBloqueadas;
+        mostrarCalendario();
+      } catch (error) {
+        botonDia.disabled = false;
+        mostrarAlerta(
+          `No se pudo guardar la disponibilidad: ${error.message}`,
+          "danger"
+        );
+      }
+    });
+
+    columna.appendChild(botonDia);
+    grilla.appendChild(columna);
+  }
+
+  calendario.appendChild(grilla);
 }
 
 formularioServicio?.addEventListener("submit", async (evento) => {
@@ -231,50 +543,41 @@ formularioServicio?.addEventListener("submit", async (evento) => {
   const tienePerfil = await exigirPerfilProfesional();
   if (!tienePerfil) return;
 
-  const profId = await resolverProfesionalId();
+  const profesionalId = await resolverProfesionalId();
   const usuarioId = usuarioLogueado?._id ?? usuarioLogueado?.id ?? null;
-
-  if (!profId && !usuarioId) {
+  if (!profesionalId && !usuarioId) {
     mostrarAlerta("Iniciá sesión como oferente para publicar un servicio.", "danger");
     return;
   }
+
+  const diasSeleccionados = Array.from(
+    document.querySelectorAll('#contenedorDiasServicio input[name="diasDisponibles"]:checked')
+  ).map((input) => input.value);
 
   const payload = {
     nombre: nombreServicio.value.trim(),
     descripcion: descripcion.value.trim(),
     precio: Number(precio.value),
     categoria: categoria.value,
-    ...(profId ? { profesional: profId } : {}),
+    diasDisponibles: diasSeleccionados,
+    fechasBloqueadas: [],
+    ...(profesionalId ? { profesional: profesionalId } : {}),
     ...(usuarioId ? { usuario: usuarioId } : {})
   };
 
   try {
-    if (btnPublicar) {
-      btnPublicar.disabled = true;
-    }
+    if (btnPublicar) btnPublicar.disabled = true;
 
-    const resp = await fetch(`${obtenerApiRoot()}/servicios`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      throw new Error(data.mensaje || data.error || `Error HTTP ${resp.status}`);
-    }
-
-    const servicioCreado = data.servicio || data.data || data;
-    serviciosCache.unshift(servicioCreado);
+    const respuesta = await serviciosAPI.crear(payload);
+    const servicioCreado = respuesta.servicio || respuesta.data || respuesta;
+    serviciosCache.unshift(normalizarServicio(servicioCreado));
     renderizarServicios(serviciosCache);
     limpiarFormulario();
     mostrarAlerta("¡Servicio publicado correctamente!", "success");
   } catch (error) {
-    mostrarAlerta(error.message || "No se pudo publicar el servicio.", "danger");
+    mostrarAlerta(`No se pudo publicar el servicio: ${error.message}`, "danger");
   } finally {
-    if (btnPublicar) {
-      btnPublicar.disabled = false;
-    }
+    if (btnPublicar) btnPublicar.disabled = false;
   }
 });
 
@@ -286,5 +589,5 @@ formularioServicio?.addEventListener("submit", async (evento) => {
     tituloPanel.textContent = `Mis servicios — ${usuarioLogueado.nombre}`;
   }
 
-  await cargarMisServicios();
+  await Promise.all([cargarDisponibilidadDesdePerfil(), cargarMisServicios()]);
 })();

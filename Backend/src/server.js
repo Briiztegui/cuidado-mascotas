@@ -23,6 +23,42 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cors());
 app.use(express.static(frontendPath));
 
+const DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+function esFechaServicioValida(fecha) {
+  if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    return false;
+  }
+
+  const fechaUTC = new Date(`${fecha}T00:00:00.000Z`);
+  return !Number.isNaN(fechaUTC.getTime()) && fechaUTC.toISOString().slice(0, 10) === fecha;
+}
+
+function obtenerFechaServicio(solicitud) {
+  if (esFechaServicioValida(solicitud.fechaServicio)) {
+    return solicitud.fechaServicio;
+  }
+
+  const fechaAnterior = typeof solicitud.diaFranja === "string"
+    ? solicitud.diaFranja.split(" - ")[0].trim()
+    : "";
+  return esFechaServicioValida(fechaAnterior) ? fechaAnterior : "";
+}
+
+function obtenerDiaSemana(fecha) {
+  return DIAS_SEMANA[new Date(`${fecha}T00:00:00.000Z`).getUTCDay()];
+}
+
+function servicioTieneDiaDisponible(diasDisponibles = [], nombreDia = "") {
+  const diaObjetivo = String(nombreDia || "").trim().toLowerCase();
+  if (!diaObjetivo) return false;
+
+  return (Array.isArray(diasDisponibles) ? diasDisponibles : []).some((item) => {
+    const parteDia = String(item || "").split(/\s*-\s*/)[0].trim().toLowerCase();
+    return parteDia === diaObjetivo;
+  });
+}
+
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -144,31 +180,31 @@ app.post("/api/profesionales", async (req, res) => {
 // Servicios
 app.get("/api/servicios", async (req, res) => {
   try {
-    const { categoria, precioMax, estrellasMin } = req.query;
+    const { categoria, precioMax, estrellasMin, profesional } = req.query;
     const filtro = {};
-
-    if (categoria && String(categoria).trim() !== "") {
-      filtro.categoria = String(categoria).trim();
+    if (typeof categoria === "string" && categoria.trim() !== "") {
+      filtro.categoria = categoria.trim();
     }
 
     if (precioMax !== undefined && String(precioMax).trim() !== "") {
       const maxNum = Number(precioMax);
-      if (!Number.isNaN(maxNum) && maxNum >= 0) {
+      if (Number.isFinite(maxNum) && maxNum >= 0) {
         filtro.precio = { $lte: maxNum };
       }
     }
+    if (profesional) filtro.profesional = profesional;
 
     let servicios = await Servicio.find(filtro)
       .populate({
         path: "profesional",
-        model: Profesional,
+        select: "usuario zona disponibilidadSemanal calificacionPromedio",
         populate: { path: "usuario", select: "nombre" }
       })
       .lean();
 
     if (estrellasMin !== undefined && String(estrellasMin).trim() !== "") {
       const minEstrellas = Number(estrellasMin);
-      if (!Number.isNaN(minEstrellas)) {
+      if (Number.isFinite(minEstrellas)) {
         servicios = servicios.filter(
           (s) => s.profesional && Number(s.profesional.calificacionPromedio ?? 0) >= minEstrellas
         );
@@ -201,10 +237,63 @@ app.post("/api/servicios", async (req, res) => {
   }
 });
 
+app.put("/api/servicios/:id/disponibilidad", async (req, res) => {
+  try {
+    const { diasDisponibles, fechasBloqueadas } = req.body;
+    if (!Array.isArray(diasDisponibles) || !Array.isArray(fechasBloqueadas)) {
+      return res.status(400).json({ mensaje: "La disponibilidad debe enviarse como listas." });
+    }
+
+    const servicio = await Servicio.findByIdAndUpdate(
+      req.params.id,
+      { diasDisponibles, fechasBloqueadas },
+      { new: true, runValidators: true }
+    );
+    if (!servicio) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado" });
+    }
+
+    res.json(servicio);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.delete("/api/servicios/:id", async (req, res) => {
+  try {
+    const servicio = await Servicio.findByIdAndDelete(req.params.id);
+    if (!servicio) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado" });
+    }
+
+    res.json({ mensaje: "Servicio eliminado correctamente" });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // Solicitudes
 app.post("/api/solicitudes", async (req, res) => {
   try {
-    const nuevaSolicitud = new Solicitud(req.body);
+    const fechaServicio = obtenerFechaServicio(req.body);
+    if (!fechaServicio) {
+      return res.status(400).json({ mensaje: "Elegí una fecha válida para el servicio." });
+    }
+
+    const servicio = await Servicio.findById(req.body.servicio);
+    if (!servicio) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado." });
+    }
+
+    if ((servicio.fechasBloqueadas || []).includes(fechaServicio)) {
+      return res.status(409).json({ mensaje: "Ese día ya no está disponible para este servicio." });
+    }
+
+    if (!servicioTieneDiaDisponible(servicio.diasDisponibles, obtenerDiaSemana(fechaServicio))) {
+      return res.status(409).json({ mensaje: "El servicio no está disponible ese día de la semana." });
+    }
+
+    const nuevaSolicitud = new Solicitud({ ...req.body, fechaServicio });
     await nuevaSolicitud.save();
     res.status(201).json(nuevaSolicitud);
   } catch (error) {
@@ -226,11 +315,93 @@ app.get("/api/solicitudes/profesional/:id", async (req, res) => {
 app.put("/api/solicitudes/:id/estado", async (req, res) => {
   try {
     const { estado } = req.body;
+
+    if (estado === "aceptada") {
+      const solicitud = await Solicitud.findById(req.params.id);
+      if (!solicitud) {
+        return res.status(404).json({ mensaje: "Solicitud no encontrada." });
+      }
+
+      const fechaServicio = obtenerFechaServicio(solicitud);
+      if (!fechaServicio) {
+        return res.status(409).json({ mensaje: "No se puede aceptar la solicitud porque no tiene un día válido." });
+      }
+
+      if (solicitud.estado === "aceptada") {
+        const resultado = await Servicio.updateOne(
+          { _id: solicitud.servicio },
+          { $addToSet: { fechasBloqueadas: fechaServicio } }
+        );
+        if (resultado.matchedCount === 0) {
+          return res.status(404).json({ mensaje: "Servicio no encontrado." });
+        }
+        return res.json(solicitud);
+      }
+
+      if (solicitud.estado !== "pendiente") {
+        return res.status(409).json({ mensaje: "Solo se pueden aceptar solicitudes pendientes." });
+      }
+
+      const servicioActual = await Servicio.findById(solicitud.servicio);
+      if (!servicioActual) {
+        return res.status(404).json({ mensaje: "Servicio no encontrado." });
+      }
+      if ((servicioActual.fechasBloqueadas || []).includes(fechaServicio)) {
+        return res.status(409).json({ mensaje: "Ese día ya no está disponible para este servicio." });
+      }
+      if (!servicioTieneDiaDisponible(servicioActual.diasDisponibles, obtenerDiaSemana(fechaServicio))) {
+        return res.status(409).json({ mensaje: "El servicio no está disponible ese día de la semana." });
+      }
+
+      const servicio = await Servicio.findOneAndUpdate(
+        {
+          _id: solicitud.servicio,
+          fechasBloqueadas: { $ne: fechaServicio }
+        },
+        { $addToSet: { fechasBloqueadas: fechaServicio } },
+        { new: true }
+      );
+
+      if (!servicio) {
+        return res.status(409).json({
+          mensaje: "Ese día ya no está disponible para este servicio."
+        });
+      }
+
+      let solicitudActualizada;
+      try {
+        solicitudActualizada = await Solicitud.findOneAndUpdate(
+          { _id: solicitud._id, estado: "pendiente" },
+          { estado },
+          { new: true, runValidators: true }
+        );
+      } catch (error) {
+        await Servicio.updateOne(
+          { _id: solicitud.servicio },
+          { $pull: { fechasBloqueadas: fechaServicio } }
+        );
+        throw error;
+      }
+
+      if (!solicitudActualizada) {
+        await Servicio.updateOne(
+          { _id: solicitud.servicio },
+          { $pull: { fechasBloqueadas: fechaServicio } }
+        );
+        return res.status(409).json({ mensaje: "La solicitud cambió mientras se intentaba aceptar." });
+      }
+
+      return res.json(solicitudActualizada);
+    }
+
     const solicitud = await Solicitud.findByIdAndUpdate(
       req.params.id,
       { estado },
-      { new: true }
+      { new: true, runValidators: true }
     );
+    if (!solicitud) {
+      return res.status(404).json({ mensaje: "Solicitud no encontrada." });
+    }
     res.json(solicitud);
   } catch (error) {
     res.status(400).json({ error: error.message });

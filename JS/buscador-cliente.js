@@ -192,6 +192,8 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
       zona,
       disponibilidadSemanal: disponibilidad,
       calificacionPromedio: Number(profObj.calificacionPromedio ?? srv.calificacionPromedio ?? 0),
+      diasDisponibles: Array.isArray(srv.diasDisponibles) ? srv.diasDisponibles : [],
+      fechasBloqueadas: Array.isArray(srv.fechasBloqueadas) ? srv.fechasBloqueadas : [],
     };
   });
 
@@ -302,6 +304,8 @@ function crearTarjetaHtml(item) {
                 data-profesional-id="${escaparHTML(item.profesionalId)}"
                 data-servicio-nombre="${escaparHTML(item.nombreServicio)}"
                 data-nombre-profesional="${escaparHTML(item.nombreProfesional)}"
+                data-dias-disponibles="${escaparHTML(item.diasDisponibles.join(","))}"
+                data-fechas-bloqueadas="${escaparHTML(item.fechasBloqueadas.join(","))}"
               >
                 Solicitar servicio
               </button>
@@ -336,6 +340,8 @@ grillaResultados?.addEventListener("click", (event) => {
           profesionalId: btnSolicitar.dataset.profesionalId,
           servicioNombre: btnSolicitar.dataset.servicioNombre,
           profesionalNombre: btnSolicitar.dataset.nombreProfesional,
+          diasDisponibles: (btnSolicitar.dataset.diasDisponibles || "").split(",").filter(Boolean),
+          fechasBloqueadas: (btnSolicitar.dataset.fechasBloqueadas || "").split(",").filter(Boolean),
         },
       })
     );

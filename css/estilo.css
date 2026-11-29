@@ -70,8 +70,8 @@ h1, h2, h3, h4, .titulo-huellitas {
 
 .logo-navbar,
 .navbar-logo {
-  width: 44px;
-  height: 44px;
+  width: 100px;
+  height: 100px;
   max-width: none;
   max-height: none;
   object-fit: cover;
@@ -91,10 +91,15 @@ h1, h2, h3, h4, .titulo-huellitas {
 /* =========================================================
    COMPONENTES COMPARTIDOS
    ========================================================= */
-/* Tarjeta principal del perfil */
-.card-huellitas {
+/* Tarjetas */
+.card-huellitas,
+.card-resena,
+.card-stat {
   background-color: #ffffff;
   border: 2px solid var(--color-crema);
+}
+
+.card-huellitas {
   border-radius: 1.5rem;
 }
 
@@ -207,17 +212,6 @@ h1, h2, h3, h4, .titulo-huellitas {
   color: #ffffff;
 }
 
-.btn-turquesa-outline {
-  border: 1.5px solid var(--color-turquesa);
-  color: var(--color-turquesa-oscuro);
-  font-weight: 700;
-}
-
-.btn-turquesa-outline:hover {
-  background-color: var(--color-turquesa);
-  color: #ffffff;
-}
-
 .link-volver-panel {
   color: var(--color-texto);
   font-weight: 700;
@@ -227,4 +221,200 @@ h1, h2, h3, h4, .titulo-huellitas {
 
 .link-volver-panel:hover {
   color: var(--color-naranja);
+}
+
+/* Encabezados y filtros */
+.brand-banner {
+  background-color: var(--color-crema);
+  border-bottom: 3px solid var(--color-turquesa);
+}
+
+.brand-logo {
+  height: 100px;
+  width: auto;
+  object-fit: contain;
+}
+
+.filter-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(232, 204, 173, 0.8);
+  border-top: 4px solid var(--color-turquesa);
+  border-radius: 1rem;
+}
+
+/* Campos y botones compartidos */
+.form-control {
+  border: 2px solid var(--color-crema);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-turquesa);
+  box-shadow: 0 0 0 0.2rem rgba(102, 188, 180, 0.25);
+}
+
+.btn-pet-primary,
+.btn-mascotas {
+  background-color: var(--color-naranja);
+  border-color: var(--color-naranja);
+  color: #ffffff;
+}
+
+.btn-pet-primary {
+  font-weight: 600;
+}
+
+.btn-mascotas {
+  font-family: var(--fuente-titulos);
+}
+
+.btn-pet-primary:hover,
+.btn-pet-primary:focus,
+.btn-mascotas:hover,
+.btn-mascotas:focus {
+  background-color: var(--color-naranja-hover);
+  border-color: var(--color-naranja-hover);
+  color: #ffffff;
+}
+
+.btn-pet-outline,
+.btn-turquesa-outline {
+  border-color: var(--color-turquesa);
+  color: var(--color-turquesa-oscuro);
+}
+
+.btn-pet-outline {
+  font-weight: 600;
+}
+
+.btn-turquesa-outline {
+  border: 1.5px solid var(--color-turquesa);
+  font-weight: 700;
+}
+
+.btn-pet-outline:hover,
+.btn-turquesa-outline:hover {
+  background-color: var(--color-turquesa);
+  border-color: var(--color-turquesa);
+  color: #ffffff;
+}
+
+#navbar .card,
+#navbar .form-control {
+  border: initial;
+}
+
+/* Solicitudes */
+.sol-tarjeta {
+  background: #ffffff;
+  border: 2px solid var(--color-crema);
+  border-radius: 1.5rem;
+}
+
+.sol-estado {
+  padding: 0.3rem 0.8rem;
+  border-radius: 50rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sol-pendiente {
+  background: var(--color-amarillo);
+  color: var(--color-texto);
+}
+
+.sol-aceptada {
+  background: #2f7a73;
+  color: #ffffff;
+}
+
+.sol-rechazada {
+  background: #f6d9d3;
+  color: #a63f2e;
+}
+
+.sol-completada {
+  background: var(--color-crema);
+  color: var(--color-texto);
+}
+
+.sol-naranja {
+  background: var(--color-naranja-hover);
+  color: #ffffff;
+}
+
+.sol-naranja:hover {
+  background: #b85d17;
+  color: #ffffff;
+}
+
+.sol-whatsapp {
+  background: #25d366;
+  color: #112218;
+  font-weight: 700;
+}
+
+.sol-whatsapp:hover {
+  background: #1eb857;
+  color: #112218;
+}
+
+/* Reseñas y estadísticas */
+.titulo,
+.stat-numero {
+  font-family: var(--fuente-titulos);
+  color: var(--color-naranja);
+}
+
+.stat-numero {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+#mensaje {
+  color: var(--color-turquesa-oscuro);
+}
+
+.estrellas {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.25rem;
+}
+
+.estrellas input {
+  position: absolute;
+  opacity: 0;
+}
+
+.estrellas label {
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--color-crema);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.estrellas label:hover,
+.estrellas label:hover ~ label,
+.estrellas input:checked ~ label {
+  color: var(--color-amarillo);
+}
+
+/* Servicios del oferente */
+#serviciosActivos .card {
+  background-color: #ffffff;
+  border: 1px solid rgba(232, 204, 173, 0.8);
+  border-radius: 1rem;
+}
+
+#serviciosActivos h3 {
+  color: var(--color-turquesa-oscuro);
+}
+
+.calendario-grilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
 }
