@@ -84,7 +84,7 @@ const obtenerNombreDiaDesdeISO = (fechaTexto) => {
 
 const badgeEstado = (estado) => {
     const variante = ESTADOS_CONOCIDOS.includes(estado) ? estado : "pendiente";
-    return `<span class="sol-estado sol-${variante}">${esc(estado)}</span>`;
+    return `<span class="sol-estado rounded-pill text-uppercase sol-${variante}">${esc(estado)}</span>`;
 };
 
 // ---------------------------------------------------------------
@@ -108,7 +108,7 @@ const crearBotonWhatsAppOferente = (solicitud) => {
             href="https://wa.me/${telefonoLimpio}?text=${mensaje}"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn sol-whatsapp btn-sm rounded-pill px-3"
+            class="btn sol-whatsapp fw-bold btn-sm rounded-pill px-3"
         >
             WhatsApp del oferente
         </a>
@@ -172,7 +172,7 @@ const renderizarTarjetaCliente = (solicitud, solicitudesResenadas = new Set()) =
 
     return `
         <div class="col-12 col-md-6">
-            <div class="sol-tarjeta d-flex flex-column h-100 p-3">
+            <div class="sol-tarjeta bg-white rounded-4 d-flex flex-column h-100 p-3">
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     ${badgeEstado(estado)}
                     <small class="fw-bold text-secondary">${esc(solicitud.diaFranja || "")}</small>
@@ -422,12 +422,12 @@ function renderizarCalendarioSolicitud() {
 
     contenedor.innerHTML = `
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <button type="button" class="btn btn-pet-outline btn-sm" data-mes="anterior"
+            <button type="button" class="btn btn-pet-outline fw-semibold btn-sm" data-mes="anterior"
                 aria-label="Mes anterior" ${puedeIrAlMesAnterior ? "" : "disabled"}>‹</button>
             <h3 class="h6 mb-0 text-capitalize">
                 ${mesCalendarioSolicitud.toLocaleDateString("es-AR", { month: "long", year: "numeric" })}
             </h3>
-            <button type="button" class="btn btn-pet-outline btn-sm" data-mes="siguiente"
+            <button type="button" class="btn btn-pet-outline fw-semibold btn-sm" data-mes="siguiente"
                 aria-label="Mes siguiente">›</button>
         </div>
         <div class="calendario-grilla text-center">${celdas.join("")}</div>

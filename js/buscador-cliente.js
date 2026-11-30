@@ -392,7 +392,7 @@ function crearTarjetaHtml(item) {
 
   return `
     <div class="col">
-      <article class="card service-card h-100 bg-white">
+      <article class="card service-card rounded-4 h-100 bg-white">
         <div class="card-body d-flex flex-column">
           <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
             <span class="badge badge-categoria rounded-pill px-3 py-2">
@@ -428,7 +428,7 @@ function crearTarjetaHtml(item) {
             <div class="d-flex flex-wrap gap-2">
               <button
                 type="button"
-                class="btn btn-sm btn-pet-outline btn-ver-resenas"
+                class="btn btn-sm btn-pet-outline fw-semibold btn-ver-resenas"
                 data-profesional-id="${escaparHTML(item.profesionalId)}"
                 data-nombre-profesional="${escaparHTML(item.nombreProfesional)}"
               >
@@ -436,7 +436,7 @@ function crearTarjetaHtml(item) {
               </button>
               <button
                 type="button"
-                class="btn btn-sm btn-pet-primary btn-solicitar-servicio"
+                class="btn btn-sm btn-pet-primary fw-semibold text-white btn-solicitar-servicio"
                 data-servicio-id="${escaparHTML(item.id)}"
                 data-profesional-id="${escaparHTML(item.profesionalId)}"
                 data-servicio-nombre="${escaparHTML(item.nombreServicio)}"

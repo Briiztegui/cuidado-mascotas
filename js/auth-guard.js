@@ -135,16 +135,15 @@ function renderNavbar() {
 	const links = MENUS[rol]
 		.map((item) => {
 			const activo = item.href.endsWith("/" + paginaActual()) ? " active" : "";
-			return `<li class="nav-item"><a class="nav-link${activo}" href="${RAIZ + item.href}">${item.texto}</a></li>`;
+			return `<li class="nav-item"><a class="nav-link fw-semibold${activo}" href="${RAIZ + item.href}">${item.texto}</a></li>`;
 		})
 		.join("");
 
-	const color = rol === "oferente" ? "bg-success" : "bg-primary";
-	nav.className = `navbar navbar-expand-lg navbar-dark ${color}`;
+	nav.className = "navbar navbar-expand-lg navbar-dark navbar-huellitas";
 	nav.innerHTML = `
 		<div class="container">
-			<a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="${RAIZ + PANEL[rol]}">
-				<img src="${RAIZ}imagenes/huellitas.jpeg" alt="Logo Huellitas" class="navbar-logo" onerror="this.style.display='none'">
+			<a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="${RAIZ + PANEL[rol]}">
+				<img src="${RAIZ}imagenes/huellitas.jpeg" alt="Logo Huellitas" class="navbar-logo rounded-circle object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
 				<span>Huellitas</span>
 			</a>
 			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal">

@@ -12,7 +12,7 @@
         <header id="navbarContainer"></header>
 
         <main class="container py-5">
-            <div class="card card-resena shadow-sm mx-auto" style="max-width: 500px;">
+            <div class="card card-resena rounded-4 shadow-sm mx-auto" style="max-width: 500px;">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                 <h1 class="h3 titulo mb-0">Dejá tu reseña</h1>
@@ -23,12 +23,12 @@
 
                 <form id="formResena" novalidate>
                 <!-- Las estrellas van de 5 a 1 a propósito (el CSS las da vuelta) -->
-                <div class="estrellas mb-3" role="radiogroup" aria-label="Puntaje de 1 a 5 estrellas">
-                    <input type="radio" name="puntaje" id="e5" value="5"><label for="e5" title="5 estrellas">★</label>
-                    <input type="radio" name="puntaje" id="e4" value="4"><label for="e4" title="4 estrellas">★</label>
-                    <input type="radio" name="puntaje" id="e3" value="3"><label for="e3" title="3 estrellas">★</label>
-                    <input type="radio" name="puntaje" id="e2" value="2"><label for="e2" title="2 estrellas">★</label>
-                    <input type="radio" name="puntaje" id="e1" value="1"><label for="e1" title="1 estrella">★</label>
+                <div class="estrellas d-inline-flex flex-row-reverse gap-1 mb-3" role="radiogroup" aria-label="Puntaje de 1 a 5 estrellas">
+                    <input class="position-absolute opacity-0" type="radio" name="puntaje" id="e5" value="5"><label class="lh-1" for="e5" title="5 estrellas">★</label>
+                    <input class="position-absolute opacity-0" type="radio" name="puntaje" id="e4" value="4"><label class="lh-1" for="e4" title="4 estrellas">★</label>
+                    <input class="position-absolute opacity-0" type="radio" name="puntaje" id="e3" value="3"><label class="lh-1" for="e3" title="3 estrellas">★</label>
+                    <input class="position-absolute opacity-0" type="radio" name="puntaje" id="e2" value="2"><label class="lh-1" for="e2" title="2 estrellas">★</label>
+                    <input class="position-absolute opacity-0" type="radio" name="puntaje" id="e1" value="1"><label class="lh-1" for="e1" title="1 estrella">★</label>
                 </div>
 
                 <div class="mb-3">
@@ -36,7 +36,7 @@
                     <textarea id="comentario" class="form-control" rows="4" placeholder="Contanos tu experiencia"></textarea>
                 </div>
 
-                <button id="btnEnviar" type="submit" class="btn btn-mascotas rounded-pill px-4">Enviar</button>
+                <button id="btnEnviar" type="submit" class="btn btn-mascotas text-white rounded-pill px-4">Enviar</button>
                 </form>
 
                 <p id="mensaje" class="mt-3 mb-0 fw-bold"></p>

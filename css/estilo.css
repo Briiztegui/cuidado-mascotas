@@ -7,7 +7,7 @@
    ESTILOS GENERALES Y PALETA DE COLORES - HUELLITAS
    ========================================================= */
 :root {
-  --color-crema: #E8CCAD;
+  --color-crema: #e8cfadea;
   --color-naranja: #EC802B;
   --color-naranja-hover: #d46d1d;
   --color-amarillo: #EDC55B;
@@ -20,7 +20,11 @@
 }
 
 body {
-  background-color: var(--color-fondo);
+  background-image:  url("../imagenes/perroygato.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--color-texto);
   font-family: var(--fuente-principal);
 }
@@ -38,24 +42,17 @@ h1, h2, h3, h4, .titulo-huellitas {
   box-shadow: 0 2px 10px rgba(43, 38, 35, 0.08);
 }
 
-#navbar.bg-primary {
-  background-color: var(--color-turquesa-oscuro) !important;
-}
-
-#navbar.bg-success {
-  background-color: var(--color-naranja) !important;
+#navbar.navbar-huellitas {
+  background-color: rgba(77, 163, 154, 0.836) !important;
 }
 
 #navbar .navbar-brand {
   font-family: var(--fuente-titulos);
-  color: #ffffff;
-  font-weight: 700;
   font-size: 1.35rem;
 }
 
 #navbar .nav-link {
   color: rgba(255, 255, 255, 0.92);
-  font-weight: 600;
 }
 
 #navbar .nav-link:hover,
@@ -63,50 +60,28 @@ h1, h2, h3, h4, .titulo-huellitas {
   color: var(--color-amarillo);
 }
 
-.navbar-huellitas {
-  background-color: #ffffff;
-  border-bottom: 2px solid var(--color-crema);
-}
-
-.logo-navbar,
 .navbar-logo {
   width: 100px;
   height: 100px;
   max-width: none;
   max-height: none;
-  object-fit: cover;
-  border-radius: 50%;
   border: 2px solid var(--color-amarillo);
   background-color: var(--color-crema);
-  flex-shrink: 0;
-}
-
-.brand-texto {
-  color: var(--color-naranja) !important;
-  font-weight: 700;
-  font-size: 1.4rem;
-  letter-spacing: 0.3px;
 }
 
 /* =========================================================
    COMPONENTES COMPARTIDOS
    ========================================================= */
 /* Tarjetas */
+
 .card-huellitas,
 .card-resena,
 .card-stat {
-  background-color: #ffffff;
   border: 2px solid var(--color-crema);
-}
-
-.card-huellitas {
-  border-radius: 1.5rem;
 }
 
 .badge-turquesa {
   background-color: var(--color-turquesa);
-  color: #ffffff;
-  font-weight: 700;
   font-size: 0.85rem;
 }
 
@@ -114,12 +89,8 @@ h1, h2, h3, h4, .titulo-huellitas {
 .avatar-oferente-box {
   width: 96px;
   height: 96px;
-  border-radius: 50%;
   background-color: var(--color-fondo);
   border: 3px solid var(--color-crema);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 2.3rem;
   color: var(--color-naranja);
   margin: 0 auto;
@@ -127,7 +98,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 
 /* Inputs */
 .input-huellitas {
-  background-color: #ffffff;
   border: 1.5px solid var(--color-crema);
   border-radius: 0.85rem;
   padding: 0.65rem 0.95rem;
@@ -164,7 +134,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 }
 
 .nombre-dia {
-  font-weight: 700;
   color: var(--color-texto);
   font-size: 0.95rem;
 }
@@ -174,9 +143,7 @@ h1, h2, h3, h4, .titulo-huellitas {
   border: 1.5px solid var(--color-crema);
   background-color: #ffffff;
   color: var(--color-texto);
-  font-weight: 700;
   font-size: 0.82rem;
-  border-radius: 50rem;
   padding: 0.35rem 0.85rem;
   transition: all 0.18s ease-in-out;
 }
@@ -197,10 +164,7 @@ h1, h2, h3, h4, .titulo-huellitas {
 /* Botones principales */
 .btn-naranja-huellitas {
   background-color: var(--color-naranja);
-  border: none;
-  color: #ffffff;
   font-family: var(--fuente-titulos);
-  font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0.4px;
   transition: background-color 0.2s ease, transform 0.1s ease;
@@ -209,7 +173,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 .btn-naranja-huellitas:hover,
 .btn-naranja-huellitas:focus {
   background-color: var(--color-naranja-hover);
-  color: #ffffff;
 }
 
 .link-volver-panel {
@@ -229,17 +192,16 @@ h1, h2, h3, h4, .titulo-huellitas {
   border-bottom: 3px solid var(--color-turquesa);
 }
 
-.brand-logo {
-  height: 100px;
-  width: auto;
-  object-fit: contain;
-}
-
 .filter-card {
-  background-color: #ffffff;
   border: 1px solid rgba(232, 204, 173, 0.8);
   border-top: 4px solid var(--color-turquesa);
-  border-radius: 1rem;
+}
+
+.service-card .tag-disponibilidad {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 /* Campos y botones compartidos */
@@ -257,11 +219,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 .btn-mascotas {
   background-color: var(--color-naranja);
   border-color: var(--color-naranja);
-  color: #ffffff;
-}
-
-.btn-pet-primary {
-  font-weight: 600;
 }
 
 .btn-mascotas {
@@ -274,7 +231,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 .btn-mascotas:focus {
   background-color: var(--color-naranja-hover);
   border-color: var(--color-naranja-hover);
-  color: #ffffff;
 }
 
 .btn-pet-outline,
@@ -283,13 +239,8 @@ h1, h2, h3, h4, .titulo-huellitas {
   color: var(--color-turquesa-oscuro);
 }
 
-.btn-pet-outline {
-  font-weight: 600;
-}
-
 .btn-turquesa-outline {
   border: 1.5px solid var(--color-turquesa);
-  font-weight: 700;
 }
 
 .btn-pet-outline:hover,
@@ -299,24 +250,28 @@ h1, h2, h3, h4, .titulo-huellitas {
   color: #ffffff;
 }
 
-#navbar .card,
-#navbar .form-control {
-  border: initial;
+/* Pestañas del panel del oferente */
+#panelOferenteTabs .nav-link {
+  background-color: var(--color-turquesa);
+  color: #ffffff;
+}
+
+#panelOferenteTabs .nav-link:hover,
+#panelOferenteTabs .nav-link:focus-visible,
+#panelOferenteTabs .nav-link.active {
+  background-color: var(--color-turquesa-oscuro);
+  color: #ffffff;
 }
 
 /* Solicitudes */
 .sol-tarjeta {
-  background: #ffffff;
   border: 2px solid var(--color-crema);
-  border-radius: 1.5rem;
 }
 
 .sol-estado {
   padding: 0.3rem 0.8rem;
-  border-radius: 50rem;
   font-size: 0.78rem;
   font-weight: 800;
-  text-transform: uppercase;
 }
 
 .sol-pendiente {
@@ -352,7 +307,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 .sol-whatsapp {
   background: #25d366;
   color: #112218;
-  font-weight: 700;
 }
 
 .sol-whatsapp:hover {
@@ -368,8 +322,6 @@ h1, h2, h3, h4, .titulo-huellitas {
 }
 
 .stat-numero {
-  font-size: 2rem;
-  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -377,20 +329,7 @@ h1, h2, h3, h4, .titulo-huellitas {
   color: var(--color-turquesa-oscuro);
 }
 
-.estrellas {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  gap: 0.25rem;
-}
-
-.estrellas input {
-  position: absolute;
-  opacity: 0;
-}
-
 .estrellas label {
-  font-size: 2.5rem;
-  line-height: 1;
   color: var(--color-crema);
   cursor: pointer;
   transition: color 0.15s ease;
@@ -404,9 +343,7 @@ h1, h2, h3, h4, .titulo-huellitas {
 
 /* Servicios del oferente */
 #serviciosActivos .card {
-  background-color: #ffffff;
   border: 1px solid rgba(232, 204, 173, 0.8);
-  border-radius: 1rem;
 }
 
 #serviciosActivos h3 {

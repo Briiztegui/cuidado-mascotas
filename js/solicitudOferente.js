@@ -48,7 +48,7 @@ const formatearFecha = (fecha) => {
 
 const badgeEstado = (estado) => {
   const variante = ESTADOS_CONOCIDOS.includes(estado) ? estado : "pendiente";
-  return `<span class="sol-estado sol-${variante}">${esc(estado)}</span>`;
+  return `<span class="sol-estado rounded-pill text-uppercase sol-${variante}">${esc(estado)}</span>`;
 };
 
 const actualizarBadgeNuevas = (lista) => {
@@ -133,7 +133,7 @@ const renderizarTarjetaOferente = (solicitud) => {
 
   return `
     <div class="col-12 col-md-6">
-      <div class="sol-tarjeta d-flex flex-column h-100 p-3">
+      <div class="sol-tarjeta bg-white rounded-4 d-flex flex-column h-100 p-3">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
           ${badgeEstado(estado)}
           <small class="fw-bold text-secondary">${esc(solicitud.diaFranja || "")}</small>
