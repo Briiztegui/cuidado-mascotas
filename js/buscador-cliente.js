@@ -5,8 +5,40 @@
  * - Renderiza las tarjetas de resultados y abre el modal de solicitud.
  */
 
-import { CONFIG, STORAGE_KEYS } from "./config.js";
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
 
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+import { CONFIG, STORAGE_KEYS } from "./config.js";
+import { resenasAPI } from "./api.js";
+
+// ==========================================
+// 1. REFERENCIAS DEL DOM
+// ==========================================
 const filtrosForm = document.getElementById("filtrosForm");
 const inputCategoria = document.getElementById("filtroCategoria");
 const inputPrecioMax = document.getElementById("filtroPrecioMax");
@@ -23,6 +55,12 @@ const estadoCarga = document.getElementById("estadoCarga");
 const estadoError = document.getElementById("estadoError");
 const estadoVacio = document.getElementById("estadoVacio");
 
+const buscadorHeaderForm = document.getElementById("buscadorHeaderForm");
+const inputBuscadorTexto = document.getElementById("inputBuscadorTexto");
+
+// ==========================================
+// 2. ESTADOS VISUALES Y LECTURA DE FILTROS
+// ==========================================
 function mostrarEstado({ cargando = false, error = false, vacio = false }) {
   estadoCarga?.classList.toggle("d-none", !cargando);
   estadoError?.classList.toggle("d-none", !error);
@@ -32,6 +70,7 @@ function mostrarEstado({ cargando = false, error = false, vacio = false }) {
 
 function obtenerFiltros() {
   return {
+    busqueda: inputBuscadorTexto?.value.trim() || "",
     categoria: inputCategoria?.value.trim() || "",
     precioMax: inputPrecioMax?.value.trim() || "",
     estrellasMin: inputEstrellasMin?.value.trim() || "",
@@ -53,6 +92,9 @@ function construirQueryString(paramsObj) {
   return query ? `?${query}` : "";
 }
 
+// ==========================================
+// 3. LLAMADOS A LA API
+// ==========================================
 function obtenerApiRoot() {
   const base =
     CONFIG?.API_URL ||
@@ -86,12 +128,9 @@ async function obtenerDatosCatalogo(filtros) {
     disponibilidad: filtros.disponibilidad,
   });
 
-  const urlServicios = `${apiRoot}/servicios${queryServicios}`;
-  const urlProfesionales = `${apiRoot}/profesionales${queryProfesionales}`;
-
   const [serviciosData, profesionalesData] = await Promise.all([
-    fetchJson(urlServicios),
-    fetchJson(urlProfesionales),
+    fetchJson(`${apiRoot}/servicios${queryServicios}`),
+    fetchJson(`${apiRoot}/profesionales${queryProfesionales}`),
   ]);
 
   const servicios = Array.isArray(serviciosData)
@@ -105,6 +144,9 @@ async function obtenerDatosCatalogo(filtros) {
   return { servicios, profesionales };
 }
 
+// ==========================================
+// 4. NORMALIZACIÓN, FILTROS Y TARJETAS
+// ==========================================
 function obtenerIdReferencia(ref) {
   if (!ref) return "";
   if (typeof ref === "string") return ref;
@@ -122,9 +164,44 @@ function obtenerNombreUsuarioSesionSiCoincide(idUsuarioRef) {
       return u.nombre || "";
     }
   } catch {
-    // ignorar
+    // Ignorar JSON inválido en sesión
   }
   return "";
+}
+
+function normalizarListaDisponibilidad(valor) {
+  if (!valor) return [];
+
+  if (Array.isArray(valor)) {
+    return valor
+      .flatMap((item) => {
+        if (item && typeof item === "object") {
+          const dia = item.dia || item.day || "";
+          const franja = item.franja || item.turno || item.horario || "";
+          return [dia && franja ? `${dia} - ${franja}` : dia || franja];
+        }
+        return [String(item)];
+      })
+      .map((item) => String(item).trim())
+      .filter(Boolean);
+  }
+
+  if (typeof valor === "object") {
+    return Object.entries(valor)
+      .filter(([, v]) => Boolean(v))
+      .map(([k, v]) => (typeof v === "string" ? `${k} - ${v}` : String(k)))
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  if (typeof valor === "string" && valor.trim()) {
+    return valor
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
 }
 
 function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
@@ -155,6 +232,15 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
       profObj = mapaProfesionalesPorId.get(idRefProf);
     }
 
+    const profCompleto =
+      mapaProfesionalesPorId.get(
+        String(profObj._id || profObj.id || idRefProf || "")
+      ) ||
+      mapaProfesionalesPorUsuario.get(
+        String(obtenerIdReferencia(profObj.usuario) || idRefUsr || "")
+      ) ||
+      null;
+
     const idUsuarioDelProf = obtenerIdReferencia(profObj.usuario) || idRefUsr;
     const nombreDesdeUsuarioObj =
       typeof profObj.usuario === "object" && profObj.usuario !== null
@@ -165,20 +251,44 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
     const nombreProfesional =
       nombreDesdeUsuarioObj ||
       profObj.nombre ||
+      profCompleto?.nombre ||
       srv.nombreProfesional ||
       nombreDesdeSesion ||
       "Profesional";
 
-    const disponibilidad = Array.isArray(profObj.disponibilidadSemanal)
-      ? profObj.disponibilidadSemanal
-      : profObj.disponibilidadSemanal
-      ? [String(profObj.disponibilidadSemanal)]
-      : Array.isArray(srv.disponibilidadSemanal)
-      ? srv.disponibilidadSemanal
-      : [];
+    const diasDirectos = normalizarListaDisponibilidad(
+      srv.diasDisponibles ?? srv.dias ?? srv.horariosDisponibles ?? srv.franjasDisponibles
+    );
+    const franjasServicio = normalizarListaDisponibilidad(
+      srv.disponibilidadSemanal ?? srv.disponibilidad
+    );
+    const franjasProfesional = normalizarListaDisponibilidad(
+      profObj.disponibilidadSemanal ??
+        profObj.disponibilidad ??
+        profCompleto?.disponibilidadSemanal ??
+        profCompleto?.disponibilidad
+    );
 
-    const zona = profObj.zona || srv.zona || "";
-    const foto = profObj.foto || profObj.fotoPerfil || profObj.imagen || srv.foto || "";
+    const disponibilidadServicio =
+      diasDirectos.length > 0
+        ? diasDirectos
+        : franjasServicio.length > 0
+        ? franjasServicio
+        : franjasProfesional;
+
+    const diasDisponiblesParaModal =
+      diasDirectos.length > 0 ? diasDirectos : disponibilidadServicio;
+
+    const zona = profObj.zona || profCompleto?.zona || srv.zona || "";
+    const foto =
+      profObj.foto ||
+      profObj.fotoPerfil ||
+      profObj.imagen ||
+      profCompleto?.foto ||
+      profCompleto?.fotoPerfil ||
+      profCompleto?.imagen ||
+      srv.foto ||
+      "";
 
     return {
       id: srv._id || srv.id || "",
@@ -190,14 +300,29 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
       nombreProfesional,
       foto,
       zona,
-      disponibilidadSemanal: disponibilidad,
-      calificacionPromedio: Number(profObj.calificacionPromedio ?? srv.calificacionPromedio ?? 0),
-      diasDisponibles: Array.isArray(srv.diasDisponibles) ? srv.diasDisponibles : [],
+      disponibilidadServicio,
+      calificacionPromedio: Number(
+        profObj.calificacionPromedio ??
+          profCompleto?.calificacionPromedio ??
+          srv.calificacionPromedio ??
+          0
+      ),
+      diasDisponibles: diasDisponiblesParaModal,
       fechasBloqueadas: Array.isArray(srv.fechasBloqueadas) ? srv.fechasBloqueadas : [],
     };
   });
 
   return catalogo.filter((item) => {
+    if (filtros.busqueda) {
+      const texto = filtros.busqueda.toLowerCase();
+      const coincideTexto =
+        item.nombreServicio.toLowerCase().includes(texto) ||
+        item.descripcion.toLowerCase().includes(texto) ||
+        item.nombreProfesional.toLowerCase().includes(texto) ||
+        item.zona.toLowerCase().includes(texto);
+      if (!coincideTexto) return false;
+    }
+
     if (filtros.categoria && item.categoria.toLowerCase() !== filtros.categoria.toLowerCase()) {
       return false;
     }
@@ -211,7 +336,7 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
       return false;
     }
     if (filtros.disponibilidad) {
-      const coincide = item.disponibilidadSemanal.some((franja) =>
+      const coincide = item.disponibilidadServicio.some((franja) =>
         String(franja).toLowerCase().includes(filtros.disponibilidad.toLowerCase())
       );
       if (!coincide) return false;
@@ -230,18 +355,29 @@ function escaparHTML(texto) {
 }
 
 function crearTarjetaHtml(item) {
-  const dispTexto =
-    item.disponibilidadSemanal.length > 0
-      ? item.disponibilidadSemanal.map(escaparHTML).join(" · ")
-      : "Consultar disponibilidad";
+  const etiquetasDisponibilidad =
+    item.disponibilidadServicio.length > 0
+      ? item.disponibilidadServicio
+          .map(
+            (slot) => `
+              <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
+                ${escaparHTML(slot)}
+              </span>
+            `
+          )
+          .join("")
+      : `<span class="badge bg-light text-secondary border rounded-pill px-2 py-1">Consultar disponibilidad</span>`;
 
   const promedioSeguro = Number(item.calificacionPromedio ?? 0).toFixed(1);
-  const fotoUrl = item.foto ? escaparHTML(item.foto) : "";
-  const inicialProfesional = escaparHTML((item.nombreProfesional || "P").charAt(0).toUpperCase());
+  const fotoUrl =
+    typeof item.foto === "string" && item.foto.trim() !== "" ? item.foto.trim() : "";
+  const inicialProfesional = escaparHTML(
+    (item.nombreProfesional || "P").charAt(0).toUpperCase()
+  );
 
   const avatarHtml = fotoUrl
     ? `<img
-         src="${fotoUrl}"
+         src="${escaparHTML(fotoUrl)}"
          alt="Foto de ${escaparHTML(item.nombreProfesional)}"
          class="rounded-circle object-fit-cover flex-shrink-0 border"
          style="width: 38px; height: 38px;"
@@ -276,17 +412,18 @@ function crearTarjetaHtml(item) {
             </p>
           </div>
 
-          <p class="card-text small flex-grow-1 mb-3">
+          <p class="card-text small mb-3">
             ${escaparHTML(item.descripcion)}
           </p>
 
           <div class="mb-3">
-            <span class="badge tag-disponibilidad rounded-3 px-2 py-1">
-              ${dispTexto}
-            </span>
+            <p class="text-muted small fw-semibold mb-1">Disponibilidad del servicio:</p>
+            <div class="d-flex flex-wrap gap-1">
+              ${etiquetasDisponibilidad}
+            </div>
           </div>
 
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 mt-auto border-top">
             <span class="price-tag fs-5">$${escaparHTML(Number(item.precio ?? 0).toLocaleString("es-AR"))}</span>
             <div class="d-flex flex-wrap gap-2">
               <button
@@ -305,6 +442,7 @@ function crearTarjetaHtml(item) {
                 data-servicio-nombre="${escaparHTML(item.nombreServicio)}"
                 data-nombre-profesional="${escaparHTML(item.nombreProfesional)}"
                 data-dias-disponibles="${escaparHTML(item.diasDisponibles.join(","))}"
+                data-disponibilidad-semanal="${escaparHTML(item.disponibilidadServicio.join(","))}"
                 data-fechas-bloqueadas="${escaparHTML(item.fechasBloqueadas.join(","))}"
               >
                 Solicitar servicio
@@ -316,37 +454,6 @@ function crearTarjetaHtml(item) {
     </div>
   `;
 }
-
-grillaResultados?.addEventListener("click", (event) => {
-  const btnResenas = event.target.closest(".btn-ver-resenas");
-  if (btnResenas) {
-    document.dispatchEvent(
-      new CustomEvent("huellitas:ver-resenas", {
-        detail: {
-          profesionalId: btnResenas.dataset.profesionalId,
-          nombreProfesional: btnResenas.dataset.nombreProfesional,
-        },
-      })
-    );
-    return;
-  }
-
-  const btnSolicitar = event.target.closest(".btn-solicitar-servicio");
-  if (btnSolicitar) {
-    document.dispatchEvent(
-      new CustomEvent("huellitas:solicitar-servicio", {
-        detail: {
-          servicioId: btnSolicitar.dataset.servicioId,
-          profesionalId: btnSolicitar.dataset.profesionalId,
-          servicioNombre: btnSolicitar.dataset.servicioNombre,
-          profesionalNombre: btnSolicitar.dataset.nombreProfesional,
-          diasDisponibles: (btnSolicitar.dataset.diasDisponibles || "").split(",").filter(Boolean),
-          fechasBloqueadas: (btnSolicitar.dataset.fechasBloqueadas || "").split(",").filter(Boolean),
-        },
-      })
-    );
-  }
-});
 
 function renderizarResultados(items) {
   if (!grillaResultados || !contadorResultados) return;
@@ -367,6 +474,9 @@ function renderizarResultados(items) {
   grillaResultados.innerHTML = items.map(crearTarjetaHtml).join("");
 }
 
+// ==========================================
+// 5. FLUJO PRINCIPAL Y EVENTOS
+// ==========================================
 async function cargarCatalogo() {
   mostrarEstado({ cargando: true });
 
@@ -391,10 +501,68 @@ async function cargarCatalogo() {
 
 function limpiarFiltros() {
   filtrosForm?.reset();
+  if (inputBuscadorTexto) {
+    inputBuscadorTexto.value = "";
+  }
   cargarCatalogo();
 }
 
+grillaResultados?.addEventListener("click", (event) => {
+  const btnResenas = event.target.closest(".btn-ver-resenas");
+  if (btnResenas) {
+    document.dispatchEvent(
+      new CustomEvent("huellitas:ver-resenas", {
+        detail: {
+          profesionalId: btnResenas.dataset.profesionalId,
+          nombreProfesional: btnResenas.dataset.nombreProfesional,
+        },
+      })
+    );
+    return;
+  }
+
+  const btnSolicitar = event.target.closest(".btn-solicitar-servicio");
+  if (btnSolicitar) {
+    const disponibilidadServicio = (
+      btnSolicitar.dataset.disponibilidadSemanal ||
+      btnSolicitar.dataset.diasDisponibles ||
+      ""
+    )
+      .split(",")
+      .map((entrada) => entrada.trim())
+      .filter(Boolean);
+
+    const diasDisponiblesAttr = (btnSolicitar.dataset.diasDisponibles || "")
+      .split(",")
+      .map((entrada) => entrada.trim())
+      .filter(Boolean);
+
+    document.dispatchEvent(
+      new CustomEvent("huellitas:solicitar-servicio", {
+        detail: {
+          servicioId: btnSolicitar.dataset.servicioId,
+          profesionalId: btnSolicitar.dataset.profesionalId,
+          servicioNombre: btnSolicitar.dataset.servicioNombre,
+          profesionalNombre: btnSolicitar.dataset.nombreProfesional,
+          diasDisponibles:
+            diasDisponiblesAttr.length > 0 ? diasDisponiblesAttr : disponibilidadServicio,
+          disponibilidadSemanal: disponibilidadServicio,
+          fechasBloqueadas: (btnSolicitar.dataset.fechasBloqueadas || "")
+            .split(",")
+            .map((f) => f.trim())
+            .filter(Boolean),
+        },
+      })
+    );
+  }
+});
+
 filtrosForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  cargarCatalogo();
+});
+
+buscadorHeaderForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   cargarCatalogo();
 });
@@ -407,3 +575,84 @@ if (document.readyState === "loading") {
 } else {
   cargarCatalogo();
 }
+
+// ==========================================
+// 6. MODAL DE RESEÑAS DEL PROFESIONAL (SOLO LECTURA)
+// ==========================================
+const modalResenasEl = document.getElementById("modalResenasProfesional");
+const modalResenasTitulo = document.getElementById("modalResenasTitulo");
+const resenasEstadoCarga = document.getElementById("resenasEstadoCarga");
+const resenasEstadoError = document.getElementById("resenasEstadoError");
+const resenasEstadoVacio = document.getElementById("resenasEstadoVacio");
+const listaResenasModal = document.getElementById("listaResenasModal");
+
+const instanciaModalResenas =
+  modalResenasEl && window.bootstrap
+    ? new window.bootstrap.Modal(modalResenasEl)
+    : null;
+
+function mostrarEstadoResenas({ cargando = false, error = false, vacio = false }) {
+  resenasEstadoCarga?.classList.toggle("d-none", !cargando);
+  resenasEstadoError?.classList.toggle("d-none", !error);
+  resenasEstadoVacio?.classList.toggle("d-none", !vacio);
+  listaResenasModal?.classList.toggle("d-none", cargando || error || vacio);
+}
+
+function crearItemResenaHtml(resena) {
+  const puntajeNum = Math.max(0, Math.min(5, Number(resena.puntaje ?? resena.estrellas ?? 0)));
+  const estrellas = "★".repeat(puntajeNum) + "☆".repeat(5 - puntajeNum);
+  const fecha = resena.fecha ? new Date(resena.fecha).toLocaleDateString("es-AR") : "";
+  const nombreCliente = resena.cliente?.nombre || "Cliente";
+  const comentarioTexto = resena.comentario || "Sin comentario adicional.";
+
+  return `
+    <div class="border rounded-3 p-3 bg-white">
+      <div class="d-flex justify-content-between align-items-center">
+        <strong>${escaparHTML(nombreCliente)}</strong>
+        <small class="text-muted">${escaparHTML(fecha)}</small>
+      </div>
+      <div class="text-warning my-1">${escaparHTML(estrellas)}</div>
+      <p class="mb-0 text-secondary small">${escaparHTML(comentarioTexto)}</p>
+    </div>
+  `;
+}
+
+async function abrirModalResenas(profesionalId, nombreProfesional) {
+  if (!profesionalId) return;
+
+  if (modalResenasTitulo) {
+    modalResenasTitulo.textContent = nombreProfesional
+      ? `Reseñas de ${nombreProfesional}`
+      : "Reseñas del profesional";
+  }
+  if (listaResenasModal) {
+    listaResenasModal.innerHTML = "";
+  }
+
+  mostrarEstadoResenas({ cargando: true });
+  instanciaModalResenas?.show();
+
+  try {
+    const data = await resenasAPI.listarPorProfesional(profesionalId);
+    const resenas = Array.isArray(data) ? data : data?.resenas || data?.data || [];
+
+    if (resenas.length === 0) {
+      mostrarEstadoResenas({ vacio: true });
+      return;
+    }
+
+    mostrarEstadoResenas({ cargando: false, error: false, vacio: false });
+    if (listaResenasModal) {
+      listaResenasModal.innerHTML = resenas.map(crearItemResenaHtml).join("");
+    }
+  } catch (error) {
+    console.error("Error al cargar reseñas:", error);
+    mostrarEstadoResenas({ error: true });
+  }
+}
+
+document.addEventListener("huellitas:ver-resenas", (event) => {
+  const { profesionalId, nombreProfesional } = event.detail || {};
+  abrirModalResenas(profesionalId, nombreProfesional);
+});
+
