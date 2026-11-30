@@ -148,7 +148,7 @@ app.get("/api/profesionales/:id", async (req, res) => {
     if (!profesional) return res.status(404).json({ mensaje: "Profesional no encontrado" });
 
     const servicios = await Servicio.find({ profesional: profesional._id });
-    const resenas = await Resena.find({ profesional: profesional._id }).populate("cliente", "nombre");
+    const resenas = await Resena.find({ profesional: req.params.id }).populate("cliente", "nombre").sort({ fecha: -1 });
 
     res.json({ profesional, servicios, resenas });
   } catch (error) {
