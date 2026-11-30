@@ -517,7 +517,7 @@ app.post("/api/resenas", async (req, res) => {
 
 app.get("/api/resenas/profesional/:id", async (req, res) => {
   try {
-    const resenas = await Resena.find({ profesional: req.params.id }).populate("cliente", "nombre");
+    const resenas = await Resena.find({ profesional: req.params.id }).populate("cliente", "nombre").sort({ fecha: -1 });
     res.json(resenas);
   } catch (error) {
     res.status(500).json({ error: error.message });
