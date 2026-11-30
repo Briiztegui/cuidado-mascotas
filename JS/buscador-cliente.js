@@ -5,6 +5,33 @@
  * - Renderiza las tarjetas de resultados y abre el modal de solicitud.
  */
 
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
+
+/**
+ * Buscador y Filtros Combinables del Cliente
+ * - Carga el listado de servicios y profesionales activos con su calificación promedio.
+ * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
+ * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
+ */
 
 import { CONFIG, STORAGE_KEYS } from "./config.js";
 import { resenasAPI } from "./api.js";
@@ -34,7 +61,6 @@ const inputBuscadorTexto = document.getElementById("inputBuscadorTexto");
 // ==========================================
 // 2. ESTADOS VISUALES Y LECTURA DE FILTROS
 // ==========================================
-
 function mostrarEstado({ cargando = false, error = false, vacio = false }) {
   estadoCarga?.classList.toggle("d-none", !cargando);
   estadoError?.classList.toggle("d-none", !error);
@@ -69,7 +95,6 @@ function construirQueryString(paramsObj) {
 // ==========================================
 // 3. LLAMADOS A LA API
 // ==========================================
-
 function obtenerApiRoot() {
   const base =
     CONFIG?.API_URL ||
@@ -122,8 +147,6 @@ async function obtenerDatosCatalogo(filtros) {
 // ==========================================
 // 4. NORMALIZACIÓN, FILTROS Y TARJETAS
 // ==========================================
-
-// Soporta referencias pobladas como objeto o como ID plano (string/ObjectId)
 function obtenerIdReferencia(ref) {
   if (!ref) return "";
   if (typeof ref === "string") return ref;
@@ -141,21 +164,43 @@ function obtenerNombreUsuarioSesionSiCoincide(idUsuarioRef) {
       return u.nombre || "";
     }
   } catch {
-    // Evita que un JSON corrupto en sesión interrumpa la carga del catálogo
+    // Ignorar JSON inválido en sesión
   }
   return "";
 }
 
 function normalizarListaDisponibilidad(valor) {
+  if (!valor) return [];
+
   if (Array.isArray(valor)) {
-    return valor.map((item) => String(item).trim()).filter(Boolean);
+    return valor
+      .flatMap((item) => {
+        if (item && typeof item === "object") {
+          const dia = item.dia || item.day || "";
+          const franja = item.franja || item.turno || item.horario || "";
+          return [dia && franja ? `${dia} - ${franja}` : dia || franja];
+        }
+        return [String(item)];
+      })
+      .map((item) => String(item).trim())
+      .filter(Boolean);
   }
+
+  if (typeof valor === "object") {
+    return Object.entries(valor)
+      .filter(([, v]) => Boolean(v))
+      .map(([k, v]) => (typeof v === "string" ? `${k} - ${v}` : String(k)))
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
   if (typeof valor === "string" && valor.trim()) {
     return valor
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
   }
+
   return [];
 }
 
@@ -187,6 +232,15 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
       profObj = mapaProfesionalesPorId.get(idRefProf);
     }
 
+    const profCompleto =
+      mapaProfesionalesPorId.get(
+        String(profObj._id || profObj.id || idRefProf || "")
+      ) ||
+      mapaProfesionalesPorUsuario.get(
+        String(obtenerIdReferencia(profObj.usuario) || idRefUsr || "")
+      ) ||
+      null;
+
     const idUsuarioDelProf = obtenerIdReferencia(profObj.usuario) || idRefUsr;
     const nombreDesdeUsuarioObj =
       typeof profObj.usuario === "object" && profObj.usuario !== null
@@ -197,32 +251,33 @@ function combinarYFiltrarCatalogo(servicios, profesionales, filtros) {
     const nombreProfesional =
       nombreDesdeUsuarioObj ||
       profObj.nombre ||
+      profCompleto?.nombre ||
       srv.nombreProfesional ||
       nombreDesdeSesion ||
       "Profesional";
 
-    const diasServicio = normalizarListaDisponibilidad(srv.diasDisponibles);
-    const franjasServicio = normalizarListaDisponibilidad(srv.disponibilidadSemanal);
-    const franjasProfesional = normalizarListaDisponibilidad(profObj.disponibilidadSemanal);
+    const diasDirectos = normalizarListaDisponibilidad(
+      srv.diasDisponibles ?? srv.dias ?? srv.horariosDisponibles ?? srv.franjasDisponibles
+    );
+    const franjasServicio = normalizarListaDisponibilidad(
+      srv.disponibilidadSemanal ?? srv.disponibilidad
+    );
+    const franjasProfesional = normalizarListaDisponibilidad(
+      profObj.disponibilidadSemanal ??
+        profObj.disponibilidad ??
+        profCompleto?.disponibilidadSemanal ??
+        profCompleto?.disponibilidad
+    );
 
-    // Prioriza la disponibilidad propia del servicio; usa la del profesional solo como respaldo
     const disponibilidadServicio =
-      franjasServicio.length > 0
+      diasDirectos.length > 0
+        ? diasDirectos
+        : franjasServicio.length > 0
         ? franjasServicio
-        : diasServicio.length > 0
-        ? diasServicio
         : franjasProfesional;
 
-    // const zona = profObj.zona || srv.zona || "";
-    // const foto = profObj.foto || profObj.fotoPerfil || profObj.imagen || srv.foto || "";
-const profCompleto =
-      mapaProfesionalesPorId.get(
-        String(profObj._id || profObj.id || idRefProf || "")
-      ) ||
-      mapaProfesionalesPorUsuario.get(
-        String(obtenerIdReferencia(profObj.usuario) || idRefUsr || "")
-      ) ||
-      null;
+    const diasDisponiblesParaModal =
+      diasDirectos.length > 0 ? diasDirectos : disponibilidadServicio;
 
     const zona = profObj.zona || profCompleto?.zona || srv.zona || "";
     const foto =
@@ -234,6 +289,7 @@ const profCompleto =
       profCompleto?.imagen ||
       srv.foto ||
       "";
+
     return {
       id: srv._id || srv.id || "",
       profesionalId: profObj._id || profObj.id || idRefProf || "",
@@ -245,8 +301,13 @@ const profCompleto =
       foto,
       zona,
       disponibilidadServicio,
-      calificacionPromedio: Number(profObj.calificacionPromedio ?? srv.calificacionPromedio ?? 0),
-      diasDisponibles: diasServicio,
+      calificacionPromedio: Number(
+        profObj.calificacionPromedio ??
+          profCompleto?.calificacionPromedio ??
+          srv.calificacionPromedio ??
+          0
+      ),
+      diasDisponibles: diasDisponiblesParaModal,
       fechasBloqueadas: Array.isArray(srv.fechasBloqueadas) ? srv.fechasBloqueadas : [],
     };
   });
@@ -257,7 +318,8 @@ const profCompleto =
       const coincideTexto =
         item.nombreServicio.toLowerCase().includes(texto) ||
         item.descripcion.toLowerCase().includes(texto) ||
-        item.nombreProfesional.toLowerCase().includes(texto);
+        item.nombreProfesional.toLowerCase().includes(texto) ||
+        item.zona.toLowerCase().includes(texto);
       if (!coincideTexto) return false;
     }
 
@@ -283,7 +345,6 @@ const profCompleto =
   });
 }
 
-// Escapa caracteres especiales para prevenir inyección HTML al interpolar datos en plantillas
 function escaparHTML(texto) {
   return String(texto ?? "")
     .replaceAll("&", "&amp;")
@@ -305,19 +366,18 @@ function crearTarjetaHtml(item) {
             `
           )
           .join("")
-      : `<span class="badge bg-light text-muted border rounded-pill px-2 py-1">Consultar disponibilidad</span>`;
+      : `<span class="badge bg-light text-secondary border rounded-pill px-2 py-1">Consultar disponibilidad</span>`;
 
   const promedioSeguro = Number(item.calificacionPromedio ?? 0).toFixed(1);
- console.log("item.foto:", item.foto);
-  const fotoUrl = typeof item.foto === "string" && item.foto.trim() !== ""
-  ? item.foto.trim()
-  : "";
-  // const fotoUrl = item.foto ? escaparHTML(item.foto) : "";
-  const inicialProfesional = escaparHTML((item.nombreProfesional || "P").charAt(0).toUpperCase());
+  const fotoUrl =
+    typeof item.foto === "string" && item.foto.trim() !== "" ? item.foto.trim() : "";
+  const inicialProfesional = escaparHTML(
+    (item.nombreProfesional || "P").charAt(0).toUpperCase()
+  );
 
   const avatarHtml = fotoUrl
     ? `<img
-         src="${fotoUrl}"
+         src="${escaparHTML(fotoUrl)}"
          alt="Foto de ${escaparHTML(item.nombreProfesional)}"
          class="rounded-circle object-fit-cover flex-shrink-0 border"
          style="width: 38px; height: 38px;"
@@ -381,7 +441,7 @@ function crearTarjetaHtml(item) {
                 data-profesional-id="${escaparHTML(item.profesionalId)}"
                 data-servicio-nombre="${escaparHTML(item.nombreServicio)}"
                 data-nombre-profesional="${escaparHTML(item.nombreProfesional)}"
-                data-dias-disponibles="${escaparHTML(item.disponibilidadServicio.join(","))}"
+                data-dias-disponibles="${escaparHTML(item.diasDisponibles.join(","))}"
                 data-disponibilidad-semanal="${escaparHTML(item.disponibilidadServicio.join(","))}"
                 data-fechas-bloqueadas="${escaparHTML(item.fechasBloqueadas.join(","))}"
               >
@@ -417,7 +477,6 @@ function renderizarResultados(items) {
 // ==========================================
 // 5. FLUJO PRINCIPAL Y EVENTOS
 // ==========================================
-
 async function cargarCatalogo() {
   mostrarEstado({ cargando: true });
 
@@ -448,7 +507,6 @@ function limpiarFiltros() {
   cargarCatalogo();
 }
 
-// Delega clics de la grilla para desacoplar la búsqueda del modal de reseñas y del de reserva
 grillaResultados?.addEventListener("click", (event) => {
   const btnResenas = event.target.closest(".btn-ver-resenas");
   if (btnResenas) {
@@ -474,14 +532,10 @@ grillaResultados?.addEventListener("click", (event) => {
       .map((entrada) => entrada.trim())
       .filter(Boolean);
 
-    // Extrae el nombre del día cuando la entrada viene con franja (ej. "Lunes - Mañana" -> "Lunes")
-    const diasEfectivos = [
-      ...new Set(
-        disponibilidadServicio
-          .map((entrada) => entrada.split("-")[0].trim())
-          .filter(Boolean)
-      ),
-    ];
+    const diasDisponiblesAttr = (btnSolicitar.dataset.diasDisponibles || "")
+      .split(",")
+      .map((entrada) => entrada.trim())
+      .filter(Boolean);
 
     document.dispatchEvent(
       new CustomEvent("huellitas:solicitar-servicio", {
@@ -490,7 +544,8 @@ grillaResultados?.addEventListener("click", (event) => {
           profesionalId: btnSolicitar.dataset.profesionalId,
           servicioNombre: btnSolicitar.dataset.servicioNombre,
           profesionalNombre: btnSolicitar.dataset.nombreProfesional,
-          diasDisponibles: diasEfectivos,
+          diasDisponibles:
+            diasDisponiblesAttr.length > 0 ? diasDisponiblesAttr : disponibilidadServicio,
           disponibilidadSemanal: disponibilidadServicio,
           fechasBloqueadas: (btnSolicitar.dataset.fechasBloqueadas || "")
             .split(",")
@@ -600,3 +655,4 @@ document.addEventListener("huellitas:ver-resenas", (event) => {
   const { profesionalId, nombreProfesional } = event.detail || {};
   abrirModalResenas(profesionalId, nombreProfesional);
 });
+

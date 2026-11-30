@@ -1,22 +1,54 @@
 # cuidado-mascotas
 Proyecto 3- Media Pila
-## Exploración y Filtros Combinables (Rol Cliente)
 
-La vista `pages/explorar-cliente.html` junto con la lógica en `js/buscador-cliente.js` permite al usuario con rol **Cliente** explorar los servicios disponibles de **Cuidado de Mascotas** (paseos, veterinaria a domicilio, guardería/cuidado) y filtrar resultados de manera combinable sobre el mismo catálogo.
+## Descripción
+**Huellitas (Cuidado de Mascotas)** es una plataforma web que conecta a dueños de mascotas (clientes) con cuidadores, paseadores y veterinarios a domicilio (oferentes). Los oferentes configuran su disponibilidad semanal y publican servicios con precio, categorías y días/franjas horarias; los clientes exploran y filtran servicios, reservan turnos en un calendario interactivo y dejan reseñas al finalizar el servicio.
 
-### Criterios de filtrado disponibles
+## Roles y funcionalidades principales
+- **Oferente:**
+  - Configura su perfil profesional (`disponibilidadSemanal`, zona, contacto, foto) y gestiona servicios con selección dinámica de días y franjas horarias (por ejemplo, `"Lunes - Tarde"` o `"Miércoles - Mañana"`).
+  - Administra solicitudes de clientes (`pendiente`, `aceptada`, `rechazada`, `completada`) y bloquea fechas automáticamente al aceptar turnos.
+  - Consulta estadísticas y reseñas recibidas.
+- **Cliente:**
+  - Explora el catálogo y aplica filtros combinables (categoría, precio máximo, calificación mínima, zona y disponibilidad).
+  - Solicita servicios eligiendo día y franja horaria en un calendario interactivo que filtra y habilita los días según la franja seleccionada y respeta las fechas ya ocupadas/bloqueadas.
+  - Revisa el estado de sus solicitudes, accede al contacto por WhatsApp del oferente cuando la solicitud está **aceptada** y deja reseñas cuando está **completada**.
 
-* **Categoría (`categoria`):** Filtra por tipo de prestación (`paseo`, `veterinaria`, `guarderia` o todas).
-* **Precio máximo (`precioMax`):** Filtra servicios cuyo precio sea menor o igual al monto indicado.
-* **Calificación mínima (`estrellasMin`):** Filtra por promedio de estrellas mínimo del oferente (`calificacionPromedio`).
-* **Zona (`zona`):** Filtra por zona de cobertura del profesional.
-* **Disponibilidad (`disponibilidad`):** Filtra por día o franja horaria dentro de `disponibilidadSemanal`.
+## Reglas del negocio
+- El rol (`cliente` u `oferente`) se elige al registrarse y no se puede modificar posteriormente.
+- La disponibilidad del servicio y la reserva validan tanto el día de la semana como la franja horaria y las fechas bloqueadas.
+- El contacto por WhatsApp del oferente se habilita únicamente cuando la solicitud pasa a estado **aceptada**.
+- Solo se puede dejar una reseña si la solicitud está **completada**, y es única por par cliente-profesional.
 
-### Cómo operan en conjunto (filtros combinables)
+## Instalación y puesta en marcha
 
-1. **Lectura y construcción de parámetros:** Al enviar el formulario de filtros (`#filtrosForm`), `js/buscador-cliente.js` lee únicamente los campos completados y arma los *query params* de forma dinámica con `URLSearchParams` (evitando enviar parámetros vacíos).
-2. **Consulta a la API (`fetch`):** Utiliza la URL base configurable (`API_URL` definida en `js/config.js`) para consultar mediante `fetch`:
-   * `GET /api/servicios` con `categoria`, `precioMax` y `estrellasMin` (si están activos).
-   * `GET /api/profesionales` con `zona` y `disponibilidad` (si están activos).
-3. **Evaluación conjunta sobre el mismo dataset:** Cada servicio se asocia con su profesional correspondiente (`zona`, `disponibilidadSemanal` y `calificacionPromedio`) y se filtran en conjunto para que solo permanezcan los ítems que cumplan **todas** las condiciones seleccionadas a la vez. Si se limpia la búsqueda, se restablecen los campos y se vuelve a consultar el catálogo.
-4. **Estados visuales y tarjetas:** Se gestionan de forma diferenciada los estados de **carga**, **sin resultados**, **error de conexión** y **grilla de resultados**. Cada tarjeta muestra categoría, promedio de estrellas, servicio, profesional, zona, descripción, disponibilidad, precio y los botones de acción para ver reseñas o solicitar el servicio.
+### 1. Requisitos previos
+- Tener instalado **Node.js** y **npm**.
+- Contar con una base de datos en **MongoDB** (local o MongoDB Atlas).
+
+### 2. Clonar el proyecto e instalar dependencias
+Abrí una terminal y ejecutá:
+
+```bash
+git clone [https://github.com/Briiztegui/cuidado-mascotas.git](https://github.com/Briiztegui/cuidado-mascotas.git)
+cd cuidado-mascotas/Backend
+npm install
+```
+### 3. Configurar las variables de entorno y la base de datos
+
+Para conectar el backend con la base de datos MongoDB del proyecto, creá un archivo llamado `.env` dentro de la carpeta `Backend`, tomando como base `Backend/.env.example`:
+
+```bash
+PORT=3000
+MONGODB_URI=mongodb+srv://admin_mascotas:cuidadoMascotas@cluster0.evzw4e3.mongodb.net/
+```
+Levantá el servidor en modo desarrollo dentro de la carpeta `Backend`:
+
+```bash
+npm run dev
+```
+En la consola deberías ver: 
+Servidor corriendo en http://localhost:3000
+Conectado a MongoDB
+
+

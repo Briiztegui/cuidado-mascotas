@@ -22,28 +22,29 @@
     <link rel="stylesheet" href="../css/estilo.css" />
   </head>
   <body>
-    <!-- Contenedor para el navbar dinámico (Ari) -->
+    <!-- Contenedor para el navbar dinámico -->
     <header id="navbarContainer"></header>
 
-<!-- Encabezado con buscador -->
-<section class="brand-banner py-4 mb-4">
-  <div class="container d-flex justify-content-center">
-    <form id="buscadorHeaderForm" class="mx-auto" style="width: 100%; max-width: 520px;" role="search">
-      <div class="input-group shadow-sm">
-        <input
-          type="search"
-          id="inputBuscadorTexto"
-          class="form-control border-0"
-          placeholder="Buscar por servicio, profesional o mascota..."
-          aria-label="Buscar servicios o profesionales"
-        />
-        <button type="submit" class="btn btn-pet-primary px-4">
-          Buscar
-        </button>
+    <!-- Encabezado y buscador -->
+    <section class="brand-banner py-4 mb-4">
+      <div class="container d-flex justify-content-center">
+        <form id="buscadorHeaderForm" class="mx-auto" style="width: 100%; max-width: 520px;" role="search">
+          <div class="input-group shadow-sm">
+            <input
+              type="search"
+              id="inputBuscadorTexto"
+              class="form-control border-0"
+              placeholder="Buscar por servicio, profesional o mascota..."
+              aria-label="Buscar servicios o profesionales"
+            />
+            <button type="submit" class="btn btn-pet-primary px-4">
+              Buscar
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
-  </div>
-</section>
+    </section>
+
     <main class="container pb-5">
       <!-- Cards de los filtros -->
       <section class="card filter-card shadow-sm mb-4" aria-label="Filtros de búsqueda">
@@ -164,56 +165,57 @@
         aria-label="Resultados de servicios y profesionales"
       ></section>
     </main>
+
     <!-- Modal para leer las reseñas del profesional -->
-<div
-  class="modal fade"
-  id="modalResenasProfesional"
-  tabindex="-1"
-  aria-labelledby="modalResenasTitulo"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-    <div class="modal-content border-0 rounded-4 overflow-hidden">
-      <div class="modal-header brand-banner py-3">
-        <div>
-          <h2 class="font-brand h4 mb-0" id="modalResenasTitulo">
-            Reseñas del profesional
-          </h2>
-          <small class="text-secondary">Opiniones de clientes con servicios completados</small>
+    <div
+      class="modal fade"
+      id="modalResenasProfesional"
+      tabindex="-1"
+      aria-labelledby="modalResenasTitulo"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 overflow-hidden">
+          <div class="modal-header brand-banner py-3">
+            <div>
+              <h2 class="font-brand h4 mb-0" id="modalResenasTitulo">
+                Reseñas del profesional
+              </h2>
+              <small class="text-secondary">Opiniones de clientes con servicios completados</small>
+            </div>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Cerrar"
+            ></button>
+          </div>
+
+          <div class="modal-body p-4">
+            <div id="resenasEstadoCarga" class="text-center py-4 d-none">
+              <div class="spinner-border" style="color: var(--color-naranja);" role="status"></div>
+              <p class="text-muted small mt-2 mb-0">Cargando reseñas...</p>
+            </div>
+
+            <div id="resenasEstadoError" class="alert alert-danger d-none" role="alert">
+              No se pudieron cargar las reseñas en este momento.
+            </div>
+
+            <div id="resenasEstadoVacio" class="text-center py-4 d-none">
+              <p class="text-muted mb-0">Este profesional todavía no tiene reseñas publicadas.</p>
+            </div>
+
+            <div id="listaResenasModal" class="d-flex flex-column gap-3"></div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-pet-outline" data-bs-dismiss="modal">
+              Cerrar
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Cerrar"
-        ></button>
-      </div>
-
-      <div class="modal-body p-4">
-        <div id="resenasEstadoCarga" class="text-center py-4 d-none">
-          <div class="spinner-border" style="color: var(--color-naranja);" role="status"></div>
-          <p class="text-muted small mt-2 mb-0">Cargando reseñas...</p>
-        </div>
-
-        <div id="resenasEstadoError" class="alert alert-danger d-none" role="alert">
-          No se pudieron cargar las reseñas en este momento.
-        </div>
-
-        <div id="resenasEstadoVacio" class="text-center py-4 d-none">
-          <p class="text-muted mb-0">Este profesional todavía no tiene reseñas publicadas.</p>
-        </div>
-
-        <div id="listaResenasModal" class="d-flex flex-column gap-3"></div>
-      </div>
-
-      <div class="modal-footer bg-light">
-        <button type="button" class="btn btn-pet-outline" data-bs-dismiss="modal">
-          Cerrar
-        </button>
       </div>
     </div>
-  </div>
-</div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <script type="module" src="../js/config.js"></script>
