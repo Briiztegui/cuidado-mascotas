@@ -134,7 +134,7 @@ app.get("/api/profesionales", async (req, res) => {
     if (zona) filtro.zona = new RegExp(zona, "i");
     if (disponibilidad) filtro.disponibilidadSemanal = disponibilidad;
 
-    const profesionales = await Profesional.find(filtro).populate("usuario", "nombre email");
+    const profesionales = await Profesional.find(filtro).select("-contacto").populate("usuario", "nombre email");
     res.json(profesionales);
   } catch (error) {
     console.error("Error en GET /api/profesionales:", error);
@@ -273,14 +273,33 @@ app.delete("/api/servicios/:id", async (req, res) => {
 });
 
 // Solicitudes
+const TRANSICIONES = {
+  pendiente: ["aceptada", "rechazada"],
+  aceptada: ["completada"],
+  rechazada: [],
+  completada: []
+};
+
+// Datos mal enviados son error del pedido (400); lo inesperado es error de la cocina (500).
+const codigoDeError = (error) =>
+  error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
+
 app.post("/api/solicitudes", async (req, res) => {
+
   try {
+    const { servicio: servicioId, cliente: clienteId, descripcion, diaFranja } = req.body;
+    
+    const cliente = await Usuario.findById(clienteId);
+    if (!cliente || cliente.rol !== "cliente") {
+      return res.status(403).json({ mensaje: "Solo los clientes pueden solicitar servicios." });
+    }
+
     const fechaServicio = obtenerFechaServicio(req.body);
     if (!fechaServicio) {
       return res.status(400).json({ mensaje: "Elegí una fecha válida para el servicio." });
     }
 
-    const servicio = await Servicio.findById(req.body.servicio);
+    const servicio = await Servicio.findById(servicioId);
     if (!servicio) {
       return res.status(404).json({ mensaje: "Servicio no encontrado." });
     }
@@ -293,11 +312,18 @@ app.post("/api/solicitudes", async (req, res) => {
       return res.status(409).json({ mensaje: "El servicio no está disponible ese día de la semana." });
     }
 
-    const nuevaSolicitud = new Solicitud({ ...req.body, fechaServicio });
+    const nuevaSolicitud = new Solicitud({
+      servicio: servicio._id,
+      profesional: servicio.profesional,
+      cliente: cliente._id,
+      descripcion,
+      diaFranja,
+      fechaServicio
+    });
     await nuevaSolicitud.save();
     res.status(201).json(nuevaSolicitud);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(codigoDeError(error)).json({ error: error.message });
   }
 });
 
@@ -314,7 +340,11 @@ app.get("/api/solicitudes/profesional/:id", async (req, res) => {
 
 app.put("/api/solicitudes/:id/estado", async (req, res) => {
   try {
-    const { estado } = req.body;
+        const { estado } = req.body;
+
+    if (!Object.keys(TRANSICIONES).includes(estado)) {
+      return res.status(400).json({ mensaje: "Estado inválido." });
+    }
 
     if (estado === "aceptada") {
       const solicitud = await Solicitud.findById(req.params.id);
@@ -394,19 +424,21 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
       return res.json(solicitudActualizada);
     }
 
-    const solicitud = await Solicitud.findByIdAndUpdate(
-      req.params.id,
-      { estado },
-      { new: true, runValidators: true }
-    );
+    const solicitud = await Solicitud.findById(req.params.id);
     if (!solicitud) {
       return res.status(404).json({ mensaje: "Solicitud no encontrada." });
     }
+
+    if (!TRANSICIONES[solicitud.estado].includes(estado)) {
+      return res.status(409).json({ mensaje: `No se puede pasar de "${solicitud.estado}" a "${estado}".` });
+    }
+
+    solicitud.estado = estado;
+    await solicitud.save();
     res.json(solicitud);
   } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
+    res.status(codigoDeError(error)).json({ error: error.message });
+  }});
 
 app.get("/api/solicitudes/cliente/:id", async (req, res) => {
   try {
@@ -419,7 +451,15 @@ app.get("/api/solicitudes/cliente/:id", async (req, res) => {
         populate: { path: "usuario", select: "nombre" }
       })
       .sort({ fecha: -1 });
-    res.json(solicitudes);
+
+    const resultado = solicitudes.map((solicitud) => {
+      const dato = solicitud.toObject();
+      if (dato.estado !== "aceptada" && dato.profesional) {
+        delete dato.profesional.contacto;
+      }
+      return dato;
+    });
+    res.json(resultado);
   } catch (error) {
     console.error("Error en GET /api/solicitudes/cliente/:id:", error);
     res.status(500).json({ error: error.message });
