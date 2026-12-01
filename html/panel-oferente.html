@@ -1,9 +1,3 @@
-<!--
-  VISTA OFERENTE: Panel de Control Principal (Integrantes 4, 6 y 7)
-  - Sección 1 (Integrante 4): Formulario para cargar servicios y listado de servicios propios.
-  - Sección 2 (Integrante 6): Listado de solicitudes recibidas con botones para aceptar, rechazar o marcar como completada (+ badge de nuevas).
-  - Sección 3 (Integrante 7): Resumen de estadísticas (cantidad de servicios, solicitudes por estado, promedio) y reseñas recibidas.
--->
 <!DOCTYPE html>
 <html lang="es">
   <head>
@@ -21,12 +15,14 @@
     <link rel="stylesheet" href="../css/estilo.css">
   </head>
 
-  <body>
+  <body class="panel-fondo">
     <header id="navbarContainer"></header>
 
     <main class="container py-4 py-md-5">
       <section class="brand-banner rounded-4 p-4 mb-4">
-        <h1 id="titulo-panel-oferente" class="cl-saludo display-6 mb-1">Hola, <span id="ofNombreUsuario">cuidador</span> 🐾</h1>
+        <h1 id="titulo-panel-oferente" class="cl-saludo display-6 mb-1">
+          Hola, <span id="ofNombreUsuario">cuidador</span> 🐾
+        </h1>
         <p class="mb-4 text-secondary">
           Publicá y administrá tus servicios, solicitudes y estadísticas desde un solo lugar.
         </p>
@@ -320,19 +316,18 @@
       </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module" src="../js/auth-guard.js"></script>
-    <script type="module" src="../js/servicios-oferente.js"></script>
-    <script type="module" src="../js/solicitudOferente.js"></script>
-    <script type="module" src="../js/resenas-stats.js"></script>
-    <!-- pie de pagina con la frase del grupo -->
     <footer class="cl-pie text-white text-center py-3 mt-4">
       <div class="container">
         <p class="mb-0">Huellitas <i class="bi bi-paw-fill"></i> En buenas manos</p>
       </div>
     </footer>
 
-    <!-- pongo el nombre del oferente logueado en el saludo -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/auth-guard.js"></script>
+    <script type="module" src="../js/servicios-oferente.js"></script>
+    <script type="module" src="../js/solicitudOferente.js"></script>
+    <script type="module" src="../js/resenas-stats.js"></script>
+
     <script type="module">
       import { obtenerUsuario } from "../js/auth-guard.js";
 
