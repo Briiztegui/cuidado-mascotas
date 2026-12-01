@@ -1,38 +1,3 @@
-/**
- * MÓDULO 5: Buscador y Filtros Combinables del Cliente (Integrante 5)
- * - Carga el listado de oferentes/servicios activos con su calificación promedio.
- * - Captura los filtros combinables (categoría/tipo de mascota, precio máximo, estrellas mínimas, zona, disponibilidad) y consulta a serviciosAPI.buscar() / profesionalesAPI.listar().
- * - Renderiza las tarjetas de resultados y abre el modal de solicitud.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
 import { CONFIG, STORAGE_KEYS } from "./config.js";
 import { resenasAPI } from "./api.js";
 
@@ -353,7 +318,7 @@ function escaparHTML(texto) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
-// elijo un icono lindo segun la categoria del servicio
+
 function obtenerIconoCategoria(categoria) {
   const cat = String(categoria || "").toLowerCase();
   if (cat.includes("paseo")) return "bi-geo-alt-fill";
@@ -369,13 +334,13 @@ function crearTarjetaHtml(item) {
       ? item.disponibilidadServicio
           .map(
             (slot) => `
-              <span class="badge bg-light text-dark border rounded-pill px-2 py-1">
+              <span class="badge bg-light text-dark border rounded-pill px-2 py-1 tag-disponibilidad">
                 ${escaparHTML(slot)}
               </span>
             `
           )
           .join("")
-      : `<span class="badge bg-light text-secondary border rounded-pill px-2 py-1">Consultar disponibilidad</span>`;
+      : `<span class="badge bg-light text-secondary border rounded-pill px-2 py-1 tag-disponibilidad">Consultar disponibilidad</span>`;
 
   const promedioSeguro = Number(item.calificacionPromedio ?? 0).toFixed(1);
   const fotoUrl =
@@ -399,25 +364,25 @@ function crearTarjetaHtml(item) {
          ${inicialProfesional}
        </span>`;
 
-       const iconoCategoria = obtenerIconoCategoria(item.categoria);
+  const iconoCategoria = obtenerIconoCategoria(item.categoria);
 
-       return `
-         <div class="col">
-           <article class="card service-card h-100 bg-white">
-             <div class="cl-card-banner d-flex justify-content-between align-items-center">
-               <div class="d-flex align-items-center gap-2">
-                 <i class="bi ${iconoCategoria}"></i>
-                 <span class="badge badge-categoria rounded-pill px-3 py-2">
-                   ${escaparHTML(item.categoria || "Servicio")}
-                 </span>
-               </div>
-               <span class="badge badge-rating rounded-pill px-3 py-2">
-                 ★ ${escaparHTML(promedioSeguro)}
-               </span>
-             </div>
-     
-             <div class="card-body d-flex flex-column">
-            <h3 class="font-brand h5 mb-2">${escaparHTML(item.nombreServicio)}</h3>
+  return `
+    <div class="col">
+      <article class="card service-card h-100 bg-white">
+        <div class="cl-card-banner d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi ${iconoCategoria}"></i>
+            <span class="badge badge-categoria rounded-pill px-3 py-2">
+              ${escaparHTML(item.categoria || "Servicio")}
+            </span>
+          </div>
+          <span class="badge badge-rating rounded-pill px-3 py-2">
+            ★ ${escaparHTML(promedioSeguro)}
+          </span>
+        </div>
+
+        <div class="card-body d-flex flex-column">
+          <h3 class="font-brand h5 mb-2">${escaparHTML(item.nombreServicio)}</h3>
           <div class="d-flex align-items-center gap-2 mb-2">
             ${avatarHtml}
             <p class="text-muted small mb-0">
@@ -425,6 +390,7 @@ function crearTarjetaHtml(item) {
               ${item.zona ? `· ${escaparHTML(item.zona)}` : ""}
             </p>
           </div>
+
           <p class="card-text small mb-3">
             ${escaparHTML(item.descripcion)}
           </p>
@@ -668,4 +634,5 @@ document.addEventListener("huellitas:ver-resenas", (event) => {
   const { profesionalId, nombreProfesional } = event.detail || {};
   abrirModalResenas(profesionalId, nombreProfesional);
 });
+
 
