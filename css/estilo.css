@@ -1,53 +1,28 @@
-/* 
-  ESTILOS GLOBALES (Todas las integrantes)
-  - Complemento a Bootstrap 5.
-  - IMPORTANTE: Usar prefijos por módulo para no pisar clases (ej: .auth-, .of-, .cl-, .sol-).
-*/
-/* =========================================================
-   ESTILOS GENERALES Y PALETA DE COLORES - HUELLITAS
-   ========================================================= */
-:root {
-  --color-crema: #e8cfadea;
-  --color-naranja: #EC802B;
-  --color-naranja-hover: #d46d1d;
-  --color-amarillo: #EDC55B;
-  --color-turquesa: #66BCB4;
-  --color-turquesa-oscuro: #4da39b;
-  --color-fondo: #FAF6F1;
-  --color-texto: #2B2623;
-  --fuente-titulos: 'Fredoka', sans-serif;
-  --fuente-principal: 'Nunito', sans-serif;
-}
-
+/* estilos generales de huellitas para acompañar a bootstrap */
 body {
-  background-image:  url("../imagenes/perroygato.jpg");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--color-texto);
-  font-family: var(--fuente-principal);
+  background-color: #FAF6F1;
+  color: #2B2623;
+  font-family: 'Nunito', sans-serif;
 }
 
-h1, h2, h3, h4, .titulo-huellitas {
-  font-family: var(--fuente-titulos);
-  color: var(--color-texto);
+h1, h2, h3, h4, .titulo-huellitas, .font-brand {
+  font-family: 'Fredoka', sans-serif;
+  color: #2B2623;
 }
 
-/* =========================================================
-   NAVBAR Y LOGO GLOBAL - HUELLITAS
-   ========================================================= */
+/* barra de navegacion y pie de pagina */
 #navbar.navbar {
-  font-family: var(--fuente-principal);
+  font-family: 'Nunito', sans-serif;
   box-shadow: 0 2px 10px rgba(43, 38, 35, 0.08);
 }
 
-#navbar.navbar-huellitas {
-  background-color: rgba(77, 163, 154, 0.836) !important;
-}
+#navbar.bg-primary { background-color: #4da39b !important; }
+#navbar.bg-success { background-color: #EC802B !important; }
 
 #navbar .navbar-brand {
-  font-family: var(--fuente-titulos);
+  font-family: 'Fredoka', sans-serif;
+  color: #ffffff;
+  font-weight: 700;
   font-size: 1.35rem;
 }
 
@@ -57,72 +32,240 @@ h1, h2, h3, h4, .titulo-huellitas {
 
 #navbar .nav-link:hover,
 #navbar .nav-link.active {
-  color: var(--color-amarillo);
+  color: #EDC55B;
 }
 
+#navbar .card,
+#navbar .form-control {
+  border: initial;
+}
+
+.navbar-huellitas {
+  background-color: #ffffff;
+  border-bottom: 2px solid #E8CCAD;
+}
+
+.logo-navbar,
 .navbar-logo {
   width: 100px;
   height: 100px;
-  max-width: none;
-  max-height: none;
-  border: 2px solid var(--color-amarillo);
-  background-color: var(--color-crema);
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #EDC55B;
+  background-color: #E8CCAD;
+  flex-shrink: 0;
 }
 
-/* =========================================================
-   COMPONENTES COMPARTIDOS
-   ========================================================= */
-/* Tarjetas */
+.brand-texto {
+  color: #EC802B !important;
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: 0.3px;
+}
+
+.cl-pie {
+  background-color: #4da39b;
+  font-family: 'Fredoka', sans-serif;
+}
+
+/* tarjetas, banners y botones compartidos entre todas */
+.brand-banner {
+  background-color: #E8CCAD;
+  border-bottom: 3px solid #66BCB4;
+}
+
+.brand-logo {
+  height: 100px;
+  width: auto;
+  object-fit: contain;
+}
 
 .card-huellitas,
 .card-resena,
-.card-stat {
-  border: 2px solid var(--color-crema);
+.card-stat,
+.sol-tarjeta {
+  background-color: #ffffff;
+  border: 2px solid #E8CCAD;
+}
+
+.card-huellitas,
+.sol-tarjeta {
+  border-radius: 1.5rem;
+}
+
+.filter-card,
+#serviciosActivos .card {
+  background-color: #ffffff;
+  border: 1px solid rgba(232, 204, 173, 0.8);
+  border-radius: 1rem;
+}
+
+.filter-card {
+  border-top: 4px solid #66BCB4;
+}
+
+/* bordes crema en los inputs y selects */
+.form-control,
+.form-select {
+  border: 2px solid #E8CCAD;
+}
+
+.input-huellitas {
+  background-color: #ffffff;
+  border: 1.5px solid #E8CCAD;
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.95rem;
+  color: #2B2623;
+}
+
+.form-control:focus,
+.form-select:focus,
+.input-huellitas:focus {
+  border-color: #66BCB4;
+  box-shadow: 0 0 0 0.2rem rgba(102, 188, 180, 0.25);
+}
+
+.btn-pet-primary,
+.btn-mascotas,
+.btn-naranja-huellitas {
+  background-color: #EC802B;
+  border-color: #EC802B;
+  color: #ffffff;
+}
+
+.btn-pet-primary { font-weight: 600; }
+
+.btn-mascotas,
+.btn-naranja-huellitas {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+}
+
+.btn-pet-primary:hover,
+.btn-pet-primary:focus,
+.btn-mascotas:hover,
+.btn-mascotas:focus,
+.btn-naranja-huellitas:hover,
+.btn-naranja-huellitas:focus {
+  background-color: #d46d1d;
+  border-color: #d46d1d;
+  color: #ffffff;
+}
+
+.btn-pet-outline,
+.btn-turquesa-outline {
+  border: 1.5px solid #66BCB4;
+  color: #4da39b;
+  font-weight: 600;
+}
+
+.btn-pet-outline:hover,
+.btn-turquesa-outline:hover {
+  background-color: #66BCB4;
+  border-color: #66BCB4;
+  color: #ffffff;
+}
+
+/* saludo, mini tarjetas y cards de servicios (cl-) */
+.cl-saludo,
+.price-tag {
+  font-family: 'Fredoka', sans-serif;
+  color: #EC802B;
+}
+
+.price-tag { font-weight: 700; }
+
+.cl-mini {
+  border: 2px solid #E8CCAD;
+  transition: transform 0.15s ease;
+}
+
+.cl-mini:hover { transform: translateY(-3px); }
+
+.cl-icono {
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+}
+
+.cl-fondo-naranja { background-color: #EC802B; }
+.cl-fondo-turquesa { background-color: #66BCB4; }
+.cl-fondo-amarillo { background-color: #EDC55B; }
+
+.service-card {
+  border: 2px solid #E8CCAD;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 12px rgba(43, 38, 35, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(43, 38, 35, 0.1);
+}
+
+/* cabecera pastel arriba de cada servicio */
+.cl-card-banner {
+  background: linear-gradient(135deg, rgba(102, 188, 180, 0.22), rgba(237, 197, 91, 0.25));
+  border-bottom: 1.5px solid #E8CCAD;
+  border-radius: 1.35rem 1.35rem 0 0;
+  padding: 0.9rem 1.25rem;
+}
+
+.cl-card-banner i {
+  font-size: 1.55rem;
+  color: #EC802B;
 }
 
 .badge-turquesa {
-  background-color: var(--color-turquesa);
+  background-color: #66BCB4;
+  color: #ffffff;
+  font-weight: 700;
   font-size: 0.85rem;
 }
 
-/* Avatar / Foto del oferente */
+.badge-categoria {
+  background-color: rgba(102, 188, 180, 0.2);
+  color: #4da39b;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.badge-rating {
+  background-color: rgba(237, 197, 91, 0.3);
+  color: #2B2623;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+/* perfil y panel del oferente */
 .avatar-oferente-box {
   width: 96px;
   height: 96px;
-  background-color: var(--color-fondo);
-  border: 3px solid var(--color-crema);
+  border-radius: 50%;
+  background-color: #FAF6F1;
+  border: 3px solid #E8CCAD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 2.3rem;
-  color: var(--color-naranja);
+  color: #EC802B;
   margin: 0 auto;
 }
 
-/* Inputs */
-.input-huellitas {
-  border: 1.5px solid var(--color-crema);
-  border-radius: 0.85rem;
-  padding: 0.65rem 0.95rem;
-  color: var(--color-texto);
-}
-
-.input-huellitas:focus {
-  border-color: var(--color-turquesa);
-  box-shadow: 0 0 0 0.22rem rgba(102, 188, 180, 0.25);
-}
-
-/* Aviso de privacidad WhatsApp */
 .aviso-privacidad-wa {
   background-color: rgba(237, 197, 91, 0.24);
-  border-left: 4px solid var(--color-amarillo);
+  border-left: 4px solid #EDC55B;
   border-radius: 0.6rem;
   padding: 0.55rem 0.85rem;
   font-size: 0.85rem;
-  color: var(--color-texto);
+  color: #2B2623;
 }
 
-/* Contenedor de disponibilidad semanal */
 .caja-disponibilidad {
-  background-color: var(--color-fondo);
-  border: 1.5px solid var(--color-crema);
+  background-color: #FAF6F1;
+  border: 1.5px solid #E8CCAD;
   border-radius: 1.15rem;
 }
 
@@ -134,203 +277,111 @@ h1, h2, h3, h4, .titulo-huellitas {
 }
 
 .nombre-dia {
-  color: var(--color-texto);
+  font-weight: 700;
+  color: #2B2623;
   font-size: 0.95rem;
 }
 
-/* Pastillas de turnos (Mañana / Tarde / Noche) */
+/* botones de horarios disponibles */
 .btn-franja {
-  border: 1.5px solid var(--color-crema);
+  border: 1.5px solid #E8CCAD;
   background-color: #ffffff;
-  color: var(--color-texto);
+  color: #2B2623;
+  font-weight: 700;
   font-size: 0.82rem;
   padding: 0.35rem 0.85rem;
   transition: all 0.18s ease-in-out;
 }
 
 .btn-franja:hover {
-  border-color: var(--color-turquesa);
+  border-color: #66BCB4;
   background-color: rgba(102, 188, 180, 0.12);
-  color: var(--color-texto);
 }
 
 .btn-check:checked + .btn-franja {
-  background-color: var(--color-turquesa);
-  border-color: var(--color-turquesa-oscuro);
+  background-color: #66BCB4;
+  border-color: #4da39b;
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(102, 188, 180, 0.35);
 }
 
-/* Botones principales */
-.btn-naranja-huellitas {
-  background-color: var(--color-naranja);
-  font-family: var(--fuente-titulos);
-  font-size: 1.05rem;
-  letter-spacing: 0.4px;
-  transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.btn-naranja-huellitas:hover,
-.btn-naranja-huellitas:focus {
-  background-color: var(--color-naranja-hover);
-}
-
 .link-volver-panel {
-  color: var(--color-texto);
+  color: #2B2623;
   font-weight: 700;
   font-size: 0.92rem;
   text-decoration: underline;
 }
 
-.link-volver-panel:hover {
-  color: var(--color-naranja);
-}
+.link-volver-panel:hover { color: #EC802B; }
 
-/* Encabezados y filtros */
-.brand-banner {
-  background-color: var(--color-crema);
-  border-bottom: 3px solid var(--color-turquesa);
-}
-
-.filter-card {
-  border: 1px solid rgba(232, 204, 173, 0.8);
-  border-top: 4px solid var(--color-turquesa);
-}
-
-.service-card .tag-disponibilidad {
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.4;
-}
-
-/* Campos y botones compartidos */
-.form-control {
-  border: 2px solid var(--color-crema);
-}
-
-.form-control:focus,
-.form-select:focus {
-  border-color: var(--color-turquesa);
-  box-shadow: 0 0 0 0.2rem rgba(102, 188, 180, 0.25);
-}
-
-.btn-pet-primary,
-.btn-mascotas {
-  background-color: var(--color-naranja);
-  border-color: var(--color-naranja);
-}
-
-.btn-mascotas {
-  font-family: var(--fuente-titulos);
-}
-
-.btn-pet-primary:hover,
-.btn-pet-primary:focus,
-.btn-mascotas:hover,
-.btn-mascotas:focus {
-  background-color: var(--color-naranja-hover);
-  border-color: var(--color-naranja-hover);
-}
-
-.btn-pet-outline,
-.btn-turquesa-outline {
-  border-color: var(--color-turquesa);
-  color: var(--color-turquesa-oscuro);
-}
-
-.btn-turquesa-outline {
-  border: 1.5px solid var(--color-turquesa);
-}
-
-.btn-pet-outline:hover,
-.btn-turquesa-outline:hover {
-  background-color: var(--color-turquesa);
-  border-color: var(--color-turquesa);
-  color: #ffffff;
-}
-
-/* Pestañas del panel del oferente */
+/* pestanas del panel del oferente */
 #panelOferenteTabs .nav-link {
-  background-color: var(--color-turquesa);
-  color: #ffffff;
+  color: #2B2623;
+  background-color: #ffffff;
+  border: 2px solid #E8CCAD;
 }
 
-#panelOferenteTabs .nav-link:hover,
-#panelOferenteTabs .nav-link:focus-visible,
 #panelOferenteTabs .nav-link.active {
-  background-color: var(--color-turquesa-oscuro);
+  background-color: #4da39b;
+  border-color: #4da39b;
   color: #ffffff;
 }
 
-/* Solicitudes */
-.sol-tarjeta {
-  border: 2px solid var(--color-crema);
+#serviciosActivos h3,
+#mensaje {
+  color: #4da39b;
 }
 
+.calendario-grilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+/* estados de solicitudes y botones de whatsapp */
 .sol-estado {
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
   font-weight: 800;
 }
 
-.sol-pendiente {
-  background: var(--color-amarillo);
-  color: var(--color-texto);
-}
+.sol-pendiente { background: #EDC55B; color: #2B2623; }
+.sol-aceptada { background: #2f7a73; color: #ffffff; }
+.sol-rechazada { background: #f6d9d3; color: #a63f2e; }
+.sol-completada { background: #E8CCAD; color: #2B2623; }
 
-.sol-aceptada {
-  background: #2f7a73;
-  color: #ffffff;
-}
+.sol-naranja { background: #d46d1d; color: #ffffff; }
+.sol-naranja:hover { background: #b85d17; color: #ffffff; }
 
-.sol-rechazada {
-  background: #f6d9d3;
-  color: #a63f2e;
-}
+.sol-whatsapp { background: #25d366; color: #112218; font-weight: 700; }
+.sol-whatsapp:hover { background: #1eb857; color: #112218; }
 
-.sol-completada {
-  background: var(--color-crema);
-  color: var(--color-texto);
-}
-
-.sol-naranja {
-  background: var(--color-naranja-hover);
-  color: #ffffff;
-}
-
-.sol-naranja:hover {
-  background: #b85d17;
-  color: #ffffff;
-}
-
-.sol-whatsapp {
-  background: #25d366;
-  color: #112218;
-}
-
-.sol-whatsapp:hover {
-  background: #1eb857;
-  color: #112218;
-}
-
-/* Reseñas y estadísticas */
+/* reseñas y estadisticas */
 .titulo,
 .stat-numero {
-  font-family: var(--fuente-titulos);
-  color: var(--color-naranja);
+  font-family: 'Fredoka', sans-serif;
+  color: #EC802B;
 }
 
 .stat-numero {
   line-height: 1.1;
 }
 
-#mensaje {
-  color: var(--color-turquesa-oscuro);
+.estrellas {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.25rem;
+}
+
+.estrellas input {
+  position: absolute;
+  opacity: 0;
 }
 
 .estrellas label {
-  color: var(--color-crema);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: #E8CCAD;
   cursor: pointer;
   transition: color 0.15s ease;
 }
@@ -338,20 +389,5 @@ h1, h2, h3, h4, .titulo-huellitas {
 .estrellas label:hover,
 .estrellas label:hover ~ label,
 .estrellas input:checked ~ label {
-  color: var(--color-amarillo);
-}
-
-/* Servicios del oferente */
-#serviciosActivos .card {
-  border: 1px solid rgba(232, 204, 173, 0.8);
-}
-
-#serviciosActivos h3 {
-  color: var(--color-turquesa-oscuro);
-}
-
-.calendario-grilla {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  color: #EDC55B;
 }
