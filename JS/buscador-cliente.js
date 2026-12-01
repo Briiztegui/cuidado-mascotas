@@ -5,34 +5,6 @@
  * - Renderiza las tarjetas de resultados y abre el modal de solicitud.
  */
 
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
-/**
- * Buscador y Filtros Combinables del Cliente
- * - Carga el listado de servicios y profesionales activos con su calificación promedio.
- * - Aplica filtros combinables (texto, categoría, precio máximo, estrellas mínimas, zona, disponibilidad).
- * - Renderiza las tarjetas de resultados y dispara eventos para ver reseñas o solicitar servicio.
- */
-
 import { CONFIG, STORAGE_KEYS } from "./config.js";
 import { resenasAPI } from "./api.js";
 
