@@ -24,7 +24,7 @@
     linear-gradient(135deg, #fffdf6 0%, #fff6d7 58%, #ffeeca 100%);
 }
 
-.auth-intro-copy { width: 100%; max-width: 470px; }
+.auth-intro-copy { max-width: 470px; }
 .auth-intro-copy h1 { max-width: 470px; overflow-wrap: break-word; }
 .auth-intro-copy .lead { max-width: 455px; }
 
@@ -57,7 +57,6 @@
 .auth-pet-pattern {
   color: rgba(92, 49, 18, 0.19);
   font-size: 26px;
-  pointer-events: none;
 }
 
 .auth-pet-pattern span { position: absolute; transform: rotate(-18deg); opacity: 0.75; }
@@ -78,9 +77,7 @@
 .auth-pet-pattern span:nth-child(15) { right: 2%; top: 58%; transform: rotate(-20deg); font-size: 34px; opacity: 0.14; }
 .auth-pet-pattern span:nth-child(16) { left: 32%; bottom: 31%; transform: rotate(9deg); font-size: 20px; }
 
-.auth-main { background: #fafafa; }
 .auth-card { max-width: 490px; }
-.auth-tabs .nav-link { white-space: nowrap; }
 
 .auth-tabs {
   --bs-nav-link-color: var(--bs-warning-text-emphasis);
@@ -119,7 +116,6 @@
   .auth-intro-copy h1 { font-size: clamp(1.75rem, 9vw, 2.35rem); line-height: 1.08; }
   .auth-intro-copy .lead { font-size: 0.95rem; }
   .auth-main { min-height: 500px; }
-  .auth-card .card-body { padding: 1.5rem !important; }
   .auth-tabs .nav-link { font-size: 0.9rem; }
   .auth-pet-pattern { font-size: 20px; }
   .auth-pet-pattern span:nth-child(n + 6) { display: none; }
