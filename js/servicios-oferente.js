@@ -261,6 +261,7 @@ function crearTarjetaServicio(servicio) {
   tarjeta.classList.add(
     "card",
     "filter-card",
+    "rounded-4",
     "shadow-sm",
     "h-100",
     "p-3",
@@ -320,7 +321,7 @@ function crearTarjetaServicio(servicio) {
   });
 
   const botonCalendario = document.createElement("button");
-  botonCalendario.classList.add("btn", "btn-pet-outline", "mt-2");
+  botonCalendario.classList.add("btn", "btn-pet-outline", "fw-semibold", "mt-2");
   botonCalendario.type = "button";
   botonCalendario.textContent = "Administrar disponibilidad";
   botonCalendario.addEventListener("click", () => {
@@ -418,7 +419,7 @@ function mostrarCalendario() {
   );
 
   const botonAnterior = document.createElement("button");
-  botonAnterior.classList.add("btn", "btn-pet-outline", "btn-sm");
+  botonAnterior.classList.add("btn", "btn-pet-outline", "fw-semibold", "btn-sm");
   botonAnterior.type = "button";
   botonAnterior.textContent = "‹";
 
@@ -430,7 +431,7 @@ function mostrarCalendario() {
   });
 
   const botonSiguiente = document.createElement("button");
-  botonSiguiente.classList.add("btn", "btn-pet-outline", "btn-sm");
+  botonSiguiente.classList.add("btn", "btn-pet-outline", "fw-semibold", "btn-sm");
   botonSiguiente.type = "button";
   botonSiguiente.textContent = "›";
 

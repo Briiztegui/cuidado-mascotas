@@ -28,7 +28,6 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 
 #navbar .nav-link {
   color: rgba(255, 255, 255, 0.92);
-  font-weight: 600;
 }
 
 #navbar .nav-link:hover,
@@ -290,7 +289,6 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
   color: #2B2623;
   font-weight: 700;
   font-size: 0.82rem;
-  border-radius: 50rem;
   padding: 0.35rem 0.85rem;
   transition: all 0.18s ease-in-out;
 }
@@ -343,10 +341,8 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 /* estados de solicitudes y botones de whatsapp */
 .sol-estado {
   padding: 0.3rem 0.8rem;
-  border-radius: 50rem;
   font-size: 0.78rem;
   font-weight: 800;
-  text-transform: uppercase;
 }
 
 .sol-pendiente { background: #EDC55B; color: #2B2623; }
@@ -368,8 +364,6 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 }
 
 .stat-numero {
-  font-size: 2rem;
-  font-weight: 700;
   line-height: 1.1;
 }
 
