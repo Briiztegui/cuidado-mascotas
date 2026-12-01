@@ -353,6 +353,15 @@ function escaparHTML(texto) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
+// elijo un icono lindo segun la categoria del servicio
+function obtenerIconoCategoria(categoria) {
+  const cat = String(categoria || "").toLowerCase();
+  if (cat.includes("paseo")) return "bi-geo-alt-fill";
+  if (cat.includes("guarder") || cat.includes("hosped")) return "bi-house-heart-fill";
+  if (cat.includes("peluquer") || cat.includes("bano") || cat.includes("baño")) return "bi-scissors";
+  if (cat.includes("veterin") || cat.includes("salud")) return "bi-heart-pulse-fill";
+  return "bi-paw-fill";
+}
 
 function crearTarjetaHtml(item) {
   const etiquetasDisponibilidad =
@@ -390,20 +399,25 @@ function crearTarjetaHtml(item) {
          ${inicialProfesional}
        </span>`;
 
-  return `
-    <div class="col">
-      <article class="card service-card h-100 bg-white">
-        <div class="card-body d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <span class="badge badge-categoria rounded-pill px-3 py-2">
-              ${escaparHTML(item.categoria || "Servicio")}
-            </span>
-            <span class="badge badge-rating rounded-pill px-3 py-2">
-              ★ ${escaparHTML(promedioSeguro)}
-            </span>
-          </div>
+       const iconoCategoria = obtenerIconoCategoria(item.categoria);
 
-          <h3 class="font-brand h5 mb-2">${escaparHTML(item.nombreServicio)}</h3>
+       return `
+         <div class="col">
+           <article class="card service-card h-100 bg-white">
+             <div class="cl-card-banner d-flex justify-content-between align-items-center">
+               <div class="d-flex align-items-center gap-2">
+                 <i class="bi ${iconoCategoria}"></i>
+                 <span class="badge badge-categoria rounded-pill px-3 py-2">
+                   ${escaparHTML(item.categoria || "Servicio")}
+                 </span>
+               </div>
+               <span class="badge badge-rating rounded-pill px-3 py-2">
+                 ★ ${escaparHTML(promedioSeguro)}
+               </span>
+             </div>
+     
+             <div class="card-body d-flex flex-column">
+            <h3 class="font-brand h5 mb-2">${escaparHTML(item.nombreServicio)}</h3>
           <div class="d-flex align-items-center gap-2 mb-2">
             ${avatarHtml}
             <p class="text-muted small mb-0">
@@ -411,7 +425,6 @@ function crearTarjetaHtml(item) {
               ${item.zona ? `· ${escaparHTML(item.zona)}` : ""}
             </p>
           </div>
-
           <p class="card-text small mb-3">
             ${escaparHTML(item.descripcion)}
           </p>
