@@ -466,3 +466,7 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 .estrellas input:checked ~ label {
   color: var(--color-amarillo);
 }
+
+.of-campo-editando {
+  border: 2px solid #EDC55B !important;
+}

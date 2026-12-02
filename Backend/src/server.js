@@ -259,6 +259,29 @@ app.put("/api/servicios/:id/disponibilidad", async (req, res) => {
   }
 });
 
+app.put("/api/servicios/:id", async (req, res) => {
+  try {
+    const { nombre, descripcion, precio, categoria } = req.body;
+
+    const servicioActualizado = await Servicio.findByIdAndUpdate(
+      req.params.id,
+      { nombre, descripcion, precio, categoria },
+      { new: true, runValidators: true }
+    );
+
+    if (!servicioActualizado) {
+      return res.status(404).json({ mensaje: "Servicio no encontrado" });
+    }
+
+    res.json({
+      mensaje: "Servicio actualizado correctamente",
+      servicio: servicioActualizado
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 app.delete("/api/servicios/:id", async (req, res) => {
   try {
     const servicio = await Servicio.findByIdAndDelete(req.params.id);

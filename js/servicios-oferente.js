@@ -6,7 +6,24 @@ import { STORAGE_KEYS } from "./config.js";
 import { profesionalesAPI, serviciosAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 
+// ========================================
+// VARIABLES
+// ========================================
+
 const usuarioLogueado = obtenerUsuario();
+
+let profesionalIdActual = usuarioLogueado?.profesionalId
+  ? String(usuarioLogueado.profesionalId)
+  : "";
+
+let serviciosCache = [];
+let servicioSeleccionado = null;
+let fechaCalendario = new Date();
+let servicioEditandoId = null;
+
+// ========================================
+// SELECTORES DEL DOM
+// ========================================
 
 const formularioServicio = document.getElementById("formularioServicio");
 const nombreServicio = document.getElementById("nombreServicio");
@@ -14,6 +31,7 @@ const descripcion = document.getElementById("descripcion");
 const precio = document.getElementById("precio");
 const categoria = document.getElementById("categoria");
 const btnPublicar = document.getElementById("btn-publicar-servicio");
+const textoOriginalBtnPublicar = btnPublicar?.textContent || "Publicar servicio";
 const serviciosActivos = document.getElementById("serviciosActivos");
 const mensajeSinServicios = document.getElementById("mensajeSinServicios");
 const alertaServicios = document.getElementById("alerta-servicios");
@@ -22,13 +40,16 @@ const contenedorDiasServicio = document.getElementById("contenedorDiasServicio")
 const modalCalendario = document.getElementById("modalCalendario");
 const tituloCalendario = document.getElementById("tituloCalendario");
 const calendario = document.getElementById("calendario");
+const camposEditables = [
+  nombreServicio,
+  descripcion,
+  precio,
+  categoria
+];
 
-let profesionalIdActual = usuarioLogueado?.profesionalId
-  ? String(usuarioLogueado.profesionalId)
-  : "";
-let serviciosCache = [];
-let servicioSeleccionado = null;
-let fechaCalendario = new Date();
+// ========================================
+// FUNCIONES
+// ========================================
 
 function mostrarAlerta(mensaje, tipo = "info") {
   if (!alertaServicios) {
@@ -50,8 +71,8 @@ function formatearCategoria(valor) {
   const clave = String(valor || "").trim().toLowerCase();
   const categorias = {
     paseo: "Paseo",
-    guarderia: "Pget sittin / Guardería",
-    veterinaria: "Veterinaria a domicilio"
+    guarderia: "Pet sitting / Guardería",
+    veterinaria: "Veterinaria"
   };
 
   return categorias[clave] || valor || "General";
@@ -285,8 +306,46 @@ function crearTarjetaServicio(servicio) {
   textoPrecio.classList.add("mb-2", "fw-bold");
   textoPrecio.textContent = `Precio: $${Number(servicio.precio ?? 0).toLocaleString("es-AR")}`;
 
+  const contenedorAcciones = document.createElement("div");
+  contenedorAcciones.classList.add("d-flex", "align-items-center", "gap-2");
+
+  const botonEditar = document.createElement("button");
+  botonEditar.classList.add("btn", "btn-link", "text-warning", "p-0");  
+  botonEditar.type = "button";
+  botonEditar.title = "Editar servicio";
+
+  const iconoEditar = document.createElement("i");
+  iconoEditar.classList.add("bi", "bi-pencil-fill");
+  botonEditar.appendChild(iconoEditar);
+
+  botonEditar.addEventListener("click", () => {
+    const servicioId = obtenerIdRef(servicio);
+
+    if (!servicioId) {
+      mostrarAlerta("No se pudo identificar el servicio para editarlo.", "danger");
+      return;
+    }
+
+    servicioEditandoId = servicioId;
+
+    if (btnPublicar) {
+      btnPublicar.textContent = "Guardar cambios";
+    }
+
+    document.getElementById("nombreServicio").value = servicio.nombre || "";
+    document.getElementById("descripcion").value = servicio.descripcion || "";
+    document.getElementById("precio").value = servicio.precio ?? "";
+    document.getElementById("categoria").value = servicio.categoria || "";
+    camposEditables.forEach((campo) => {
+    campo.classList.add("of-campo-editando");
+    });
+
+    document.getElementById("formularioServicio").scrollIntoView({
+      behavior: "smooth"
+    });
+  });
   const botonEliminar = document.createElement("button");
-  botonEliminar.classList.add("btn", "btn-link", "text-danger", "p-0", "align-self-start");
+  botonEliminar.classList.add("btn", "btn-link", "text-danger", "p-0");  
   botonEliminar.type = "button";
   botonEliminar.title = "Eliminar servicio";
 
@@ -341,7 +400,8 @@ function crearTarjetaServicio(servicio) {
   });
 
   tarjeta.append(titulo, textoDescripcion, textoCategoria, textoPrecio);
-  tarjeta.append(botonEliminar, botonCalendario);
+  contenedorAcciones.append(botonEditar, botonEliminar);
+  tarjeta.append(contenedorAcciones, botonCalendario);
   columna.appendChild(tarjeta);
   return columna;
 }
@@ -378,16 +438,23 @@ async function cargarMisServicios() {
       ? respuesta
       : respuesta.servicios || respuesta.data || [];
 
-    const propios = todos.filter((servicio) => {
-      const idProfesional = obtenerIdRef(servicio.profesional);
-      const idUsuario = obtenerIdRef(
-        servicio.profesional?.usuario || servicio.usuario
-      );
-      return (
-        (profesionalId && idProfesional === profesionalId) ||
-        (usuarioId && idUsuario === usuarioId)
-      );
-    });
+    const propios = profesionalId
+      ? todos.filter((servicio) => {
+          const idProfesional = obtenerIdRef(servicio.profesional);
+          const usuarioDelProfesional = obtenerIdRef(
+            servicio.profesional?.usuario
+          );
+          return (
+            idProfesional === profesionalId ||
+            usuarioDelProfesional === usuarioId
+          );
+        })
+      : todos.filter((servicio) => {
+          const idUsuario = obtenerIdRef(
+            servicio.usuario || servicio.profesional?.usuario
+          );
+          return Boolean(usuarioId) && idUsuario === usuarioId;
+        });
 
     renderizarServicios(propios);
   } catch (error) {
@@ -537,6 +604,10 @@ function mostrarCalendario() {
   calendario.appendChild(grilla);
 }
 
+// ========================================
+// EVENTOS
+// ========================================
+
 formularioServicio?.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   ocultarAlerta();
@@ -546,6 +617,7 @@ formularioServicio?.addEventListener("submit", async (evento) => {
 
   const profesionalId = await resolverProfesionalId();
   const usuarioId = usuarioLogueado?._id ?? usuarioLogueado?.id ?? null;
+
   if (!profesionalId && !usuarioId) {
     mostrarAlerta("Iniciá sesión como oferente para publicar un servicio.", "danger");
     return;
@@ -559,28 +631,58 @@ formularioServicio?.addEventListener("submit", async (evento) => {
     nombre: nombreServicio.value.trim(),
     descripcion: descripcion.value.trim(),
     precio: Number(precio.value),
-    categoria: categoria.value,
-    diasDisponibles: diasSeleccionados,
-    fechasBloqueadas: [],
-    ...(profesionalId ? { profesional: profesionalId } : {}),
-    ...(usuarioId ? { usuario: usuarioId } : {})
+    categoria: categoria.value
   };
 
   try {
     if (btnPublicar) btnPublicar.disabled = true;
 
-    const respuesta = await serviciosAPI.crear(payload);
-    const servicioCreado = respuesta.servicio || respuesta.data || respuesta;
-    serviciosCache.unshift(normalizarServicio(servicioCreado));
+    if (servicioEditandoId) {
+      const respuesta = await serviciosAPI.actualizar(servicioEditandoId, payload);
+      const servicioActualizado = respuesta.servicio || respuesta.data || respuesta;
+
+      serviciosCache = serviciosCache.map((servicio) =>
+        obtenerIdRef(servicio) === servicioEditandoId
+          ? normalizarServicio({ ...servicio, ...servicioActualizado })
+          : servicio
+      );
+
+      servicioEditandoId = null;
+      mostrarAlerta("¡Servicio actualizado correctamente!", "success");
+    } else {
+      const respuesta = await serviciosAPI.crear({
+        ...payload,
+        diasDisponibles: diasSeleccionados,
+        fechasBloqueadas: [],
+        ...(profesionalId ? { profesional: profesionalId } : {}),
+        ...(usuarioId ? { usuario: usuarioId } : {})
+      });
+
+      const servicioCreado = respuesta.servicio || respuesta.data || respuesta;
+      serviciosCache.unshift(normalizarServicio(servicioCreado));
+
+      mostrarAlerta("¡Servicio publicado correctamente!", "success");
+    }
+
     renderizarServicios(serviciosCache);
     limpiarFormulario();
-    mostrarAlerta("¡Servicio publicado correctamente!", "success");
+    camposEditables.forEach((campo) => {
+    campo.classList.remove("of-campo-editando");
+    });
+
+    if (btnPublicar) {
+      btnPublicar.textContent = textoOriginalBtnPublicar;
+    }
   } catch (error) {
-    mostrarAlerta(`No se pudo publicar el servicio: ${error.message}`, "danger");
+    mostrarAlerta(`No se pudo guardar el servicio: ${error.message}`, "danger");
   } finally {
     if (btnPublicar) btnPublicar.disabled = false;
   }
 });
+
+// ========================================
+// INICIALIZACIÓN
+// ======================================
 
 (async () => {
   const tienePerfil = await exigirPerfilProfesional();
