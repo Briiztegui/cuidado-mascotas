@@ -274,6 +274,7 @@ function normalizarServicio(servicio) {
   };
 }
 
+
 function crearTarjetaServicio(servicio) {
   const columna = document.createElement("div");
   columna.classList.add("col-12", "col-md-6", "col-lg-4");
@@ -310,7 +311,7 @@ function crearTarjetaServicio(servicio) {
   contenedorAcciones.classList.add("d-flex", "align-items-center", "gap-2");
 
   const botonEditar = document.createElement("button");
-  botonEditar.classList.add("btn", "btn-link", "text-warning", "p-0");  
+  botonEditar.classList.add("btn", "btn-link", "text-warning", "p-0");
   botonEditar.type = "button";
   botonEditar.title = "Editar servicio";
 
@@ -326,26 +327,44 @@ function crearTarjetaServicio(servicio) {
       return;
     }
 
+    if (servicioEditandoId === servicioId) {
+      servicioEditandoId = null;
+      limpiarFormulario();
+
+      camposEditables.forEach((campo) => {
+        campo.classList.remove("of-campo-editando");
+      });
+
+      if (btnPublicar) {
+        btnPublicar.textContent = textoOriginalBtnPublicar;
+      }
+
+      ocultarAlerta();
+      return;
+    }
+
     servicioEditandoId = servicioId;
 
     if (btnPublicar) {
       btnPublicar.textContent = "Guardar cambios";
     }
 
-    document.getElementById("nombreServicio").value = servicio.nombre || "";
-    document.getElementById("descripcion").value = servicio.descripcion || "";
-    document.getElementById("precio").value = servicio.precio ?? "";
-    document.getElementById("categoria").value = servicio.categoria || "";
+    nombreServicio.value = servicio.nombre || "";
+    descripcion.value = servicio.descripcion || "";
+    precio.value = servicio.precio ?? "";
+    categoria.value = servicio.categoria || "";
+
     camposEditables.forEach((campo) => {
-    campo.classList.add("of-campo-editando");
+      campo.classList.add("of-campo-editando");
     });
 
-    document.getElementById("formularioServicio").scrollIntoView({
+    formularioServicio.scrollIntoView({
       behavior: "smooth"
     });
   });
+
   const botonEliminar = document.createElement("button");
-  botonEliminar.classList.add("btn", "btn-link", "text-danger", "p-0");  
+  botonEliminar.classList.add("btn", "btn-link", "text-danger", "p-0");
   botonEliminar.type = "button";
   botonEliminar.title = "Eliminar servicio";
 
@@ -357,20 +376,38 @@ function crearTarjetaServicio(servicio) {
     if (!confirm("¿Estás seguro de que querés eliminar este servicio?")) return;
 
     const servicioId = obtenerIdRef(servicio);
+
     if (!servicioId) {
       mostrarAlerta("No se pudo identificar el servicio para eliminarlo.", "danger");
       return;
     }
 
     botonEliminar.disabled = true;
+
     try {
       await serviciosAPI.eliminar(servicioId);
+
       serviciosCache = serviciosCache.filter(
         (item) => obtenerIdRef(item) !== servicioId
       );
+
       if (obtenerIdRef(servicioSeleccionado) === servicioId) {
         servicioSeleccionado = null;
       }
+
+      if (servicioEditandoId === servicioId) {
+        servicioEditandoId = null;
+        limpiarFormulario();
+
+        camposEditables.forEach((campo) => {
+          campo.classList.remove("of-campo-editando");
+        });
+
+        if (btnPublicar) {
+          btnPublicar.textContent = textoOriginalBtnPublicar;
+        }
+      }
+
       renderizarServicios(serviciosCache);
       mostrarAlerta("Servicio eliminado correctamente.", "success");
     } catch (error) {
@@ -383,6 +420,7 @@ function crearTarjetaServicio(servicio) {
   botonCalendario.classList.add("btn", "btn-pet-outline", "fw-semibold", "mt-2");
   botonCalendario.type = "button";
   botonCalendario.textContent = "Administrar disponibilidad";
+
   botonCalendario.addEventListener("click", () => {
     if (!modalCalendario || !tituloCalendario || !calendario) {
       mostrarAlerta("No se encontró el calendario de disponibilidad.", "danger");
@@ -403,6 +441,7 @@ function crearTarjetaServicio(servicio) {
   contenedorAcciones.append(botonEditar, botonEliminar);
   tarjeta.append(contenedorAcciones, botonCalendario);
   columna.appendChild(tarjeta);
+
   return columna;
 }
 
