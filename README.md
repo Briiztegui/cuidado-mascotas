@@ -36,7 +36,7 @@ npm install
 ```
 ### 3. Configurar las variables de entorno y la base de datos
 
-Para conectar el backend con la base de datos MongoDB del proyecto, creá un archivo llamado `.env` dentro de la carpeta `Backend`, tomando como base `Backend/.env.example`:
+Para conectar el backend con la base de datos MongoDB del proyecto, creá un archivo llamado `.env` dentro de la carpeta `Backend`, tomando como base `Backend/.env.example`, luego en `.env` copie y pegue lo siguiente:
 
 ```bash
 PORT=3000
