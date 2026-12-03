@@ -1,10 +1,3 @@
-<!-- 
-  VISTA CLIENTE: Buscador y Catálogo de Profesionales/Servicios (Integrantes 5 y 6)
-  - Barra lateral o superior con filtros combinables (categoría/mascota, precio máximo, estrellas mínimas, zona, disponibilidad) (Int. 5).
-  - Grilla de tarjetas con promedio de estrellas y botón "Solicitar servicio" (Int. 5).
-  - Modal con formulario para enviar la solicitud con descripción de la mascota y franja horaria (Int. 6).
--->
-
 <!DOCTYPE html>
 <html lang="es">
   <head>
@@ -16,11 +9,14 @@
       rel="stylesheet"
     />
     <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../css/estilo.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   </head>
   <body>
     <!-- Contenedor para el navbar dinámico -->
@@ -29,7 +25,12 @@
     <!-- Encabezado y buscador -->
     <section class="brand-banner py-4 mb-4">
       <div class="container d-flex justify-content-center">
-        <form id="buscadorHeaderForm" class="mx-auto" style="width: 100%; max-width: 520px;" role="search">
+        <form
+          id="buscadorHeaderForm"
+          class="mx-auto"
+          style="width: 100%; max-width: 520px;"
+          role="search"
+        >
           <div class="input-group shadow-sm">
             <input
               type="search"
@@ -45,55 +46,56 @@
         </form>
       </div>
     </section>
-    <!-- bienvenida: tarjetas y grilla de Bootstrap -->
-<section class="container mb-4">
-  <h1 class="cl-saludo h2 mb-1">Hola, <span id="clNombre">bienvenida</span> 🐾</h1>
-  <p class="text-secondary mb-4">Encontrá a alguien de confianza para cuidar a tu mascota.</p>
 
-  <div class="row g-3">
-    <div class="col-12 col-md-4">
-      <div class="card cl-mini rounded-4 h-100">
-        <div class="card-body d-flex align-items-center gap-3">
-          <div class="cl-icono cl-fondo-naranja rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
-            <i class="bi bi-shield-check"></i>
+    <!-- Bienvenida: tarjetas y grilla de Bootstrap -->
+    <section class="container mb-4">
+      <h1 class="cl-saludo h2 mb-1">Hola, <span id="clNombre">bienvenida</span> 🐾</h1>
+      <p class="text-secondary mb-4">Encontrá a alguien de confianza para cuidar a tu mascota.</p>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <div class="card cl-mini rounded-4 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <div class="cl-icono cl-fondo-naranja rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
+                <i class="bi bi-shield-check"></i>
+              </div>
+              <div>
+                <strong>Profesionales de confianza</strong>
+                <div class="small text-secondary">Cuidadores con perfil y servicios claros.</div>
+              </div>
+            </div>
           </div>
-          <div>
-            <strong>Profesionales de confianza</strong>
-            <div class="small text-secondary">Cuidadores con perfil y servicios claros.</div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="card cl-mini rounded-4 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <div class="cl-icono cl-fondo-turquesa rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
+                <i class="bi bi-whatsapp"></i>
+              </div>
+              <div>
+                <strong>Contacto directo</strong>
+                <div class="small text-secondary">El WhatsApp aparece cuando aceptan tu solicitud.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="card cl-mini rounded-4 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <div class="cl-icono cl-fondo-amarillo rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+                <i class="bi bi-star-fill"></i>
+              </div>
+              <div>
+                <strong>Reseñas reales</strong>
+                <div class="small text-secondary">Solo opinan clientes con servicios completados.</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="col-12 col-md-4">
-      <div class="card cl-mini rounded-4 h-100">
-        <div class="card-body d-flex align-items-center gap-3">
-          <div class="cl-icono cl-fondo-turquesa rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
-            <i class="bi bi-whatsapp"></i>
-          </div>
-          <div>
-            <strong>Contacto directo</strong>
-            <div class="small text-secondary">El WhatsApp aparece cuando aceptan tu solicitud.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-md-4">
-      <div class="card cl-mini rounded-4 h-100">
-        <div class="card-body d-flex align-items-center gap-3">
-          <div class="cl-icono cl-fondo-amarillo rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
-            <i class="bi bi-star-fill"></i>
-          </div>
-          <div>
-            <strong>Reseñas reales</strong>
-            <div class="small text-secondary">Solo opinan clientes con servicios completados.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
     <main class="container pb-5">
       <!-- Cards de los filtros -->
@@ -108,7 +110,7 @@
               <select id="filtroCategoria" name="categoria" class="form-select">
                 <option value="">Todas</option>
                 <option value="paseo">Paseo</option>
-                <option value="veterinaria">Veterinaria a domicilio</option>
+                <option value="veterinaria">Veterinaria</option>
                 <option value="guarderia">Guardería / Cuidado</option>
               </select>
             </div>
@@ -215,10 +217,11 @@
         aria-label="Resultados de servicios y profesionales"
       ></section>
     </main>
-    <!-- pie de pagina -->
-<footer class="cl-pie text-center text-white py-3 mt-4">
-  Huellitas 🐾 En buenas manos
-</footer>
+
+    <!-- Pie de página -->
+    <footer class="cl-pie text-center text-white py-3 mt-4">
+      Huellitas 🐾 En buenas manos
+    </footer>
 
     <!-- Modal para leer las reseñas del profesional -->
     <div
@@ -277,8 +280,9 @@
     <script type="module" src="../js/buscador-cliente.js"></script>
     <script type="module" src="../js/solicitudes.js"></script>
     <script type="module">
-      // le pongo el primer nombre del usuario al saludo
+      // Le pongo el primer nombre del usuario al saludo
       import { obtenerUsuario } from "../js/auth-guard.js";
+
       const usuario = obtenerUsuario();
       if (usuario && usuario.nombre) {
         document.getElementById("clNombre").textContent = usuario.nombre.split(" ")[0];

@@ -1,15 +1,38 @@
-/**
- * MÓDULO 1: Autenticación y Registro (Integrante 1)
- * - Maneja el envío de formularios de Login y Registro usando authAPI (de api.js).
- * - Guarda el token y los datos del usuario (incluyendo su rol fijo) en localStorage usando STORAGE_KEYS.
- * - Redirige al panel correspondiente según el rol ('oferente' -> panel-oferente.html / 'cliente' -> explorar-cliente.html).
- */
+//MÓDULO 1: Autenticación y Registro (Dara)
 
 import { authAPI } from "./api.js";
 import { STORAGE_KEYS } from "./config.js";
 
 const loginForm = document.querySelector("#login-form");
 const registerForm = document.querySelector("#register-form");
+
+function clearMessages() {
+  document.querySelectorAll(".auth-message").forEach((message) => {
+    message.textContent = "";
+    message.classList.remove("text-danger", "text-success");
+  });
+}
+
+function showMessage(form, text, isError = true) {
+  const message = document.querySelector(`#${form.id.replace("-form", "-message")}`);
+  if (!message) return;
+
+  message.textContent = text;
+  message.classList.toggle("text-danger", isError);
+  message.classList.toggle("text-success", !isError);
+}
+
+function setSubmitting(form, isSubmitting) {
+  const button = form.querySelector('[type="submit"]');
+  if (!button) return;
+
+  button.disabled = isSubmitting;
+  button.textContent = isSubmitting
+    ? "Un momento..."
+    : form === loginForm
+      ? "Iniciar sesión"
+      : "Crear cuenta";
+}
 
 function showPanel(panelName) {
   const isLogin = panelName === "login";
@@ -29,30 +52,6 @@ function showPanel(panelName) {
   });
 
   clearMessages();
-}
-
-function clearMessages() {
-  document.querySelectorAll(".auth-message").forEach((message) => {
-    message.textContent = "";
-    message.classList.remove("text-danger", "text-success");
-  });
-}
-
-function showMessage(form, text, isError = true) {
-  const message = document.querySelector(`#${form.id.replace("-form", "-message")}`);
-  if (!message) return;
-  message.textContent = text;
-  message.classList.toggle("text-danger", isError);
-  message.classList.toggle("text-success", !isError);
-}
-
-function setSubmitting(form, isSubmitting) {
-  const button = form.querySelector('[type="submit"]');
-  if (!button) return;
-  button.disabled = isSubmitting;
-  button.textContent = isSubmitting
-    ? "Un momento..."
-    : form === loginForm ? "Iniciar sesión" : "Crear cuenta";
 }
 
 function redirectByRole(usuario, isNewAccount = false) {
@@ -75,7 +74,8 @@ function redirectByRole(usuario, isNewAccount = false) {
 }
 
 function saveUser(response) {
-  const rawUsuario = response && (response.usuario || response.data?.usuario || response.data);
+  const rawUsuario =
+    response && (response.usuario || response.data?.usuario || response.data);
   const id = rawUsuario && (rawUsuario.id ?? rawUsuario._id);
 
   if (!rawUsuario || !id || !["cliente", "oferente"].includes(rawUsuario.rol)) {
@@ -147,6 +147,7 @@ if (registerForm) {
       showMessage(registerForm, "Ingresá tu nombre y apellido.");
       return;
     }
+
     if (!["cliente", "oferente"].includes(datos.rol)) {
       showMessage(registerForm, "Seleccioná un tipo de cuenta válido.");
       return;
@@ -156,7 +157,11 @@ if (registerForm) {
     try {
       const response = await authAPI.registro(datos);
       const usuario = saveUser(response);
-      showMessage(registerForm, "Cuenta creada. Te estamos llevando a tu espacio.", false);
+      showMessage(
+        registerForm,
+        "Cuenta creada. Te estamos llevando a tu espacio.",
+        false
+      );
       redirectByRole(usuario, true);
     } catch (error) {
       showMessage(registerForm, error.message);

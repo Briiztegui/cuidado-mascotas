@@ -1,9 +1,4 @@
-/**
- * MÓDULO 3: Onboarding y Perfil del Oferente (Integrante 3 - Brisa)
- * - Utiliza obtenerUsuario de auth-guard.js para mantener la sesión unificada.
- * - Precarga el perfil existente desde GET /api/profesionales/:id (o listando por usuario).
- * - Crea o actualiza el perfil profesional (zona, contacto, disponibilidadSemanal) en MongoDB.
- */
+//MÓDULO 3: Onboarding y Perfil del Oferente (Brisa)
 
 import { profesionalesAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
@@ -13,8 +8,12 @@ const TAMANO_MAX_FOTO_BYTES = 500 * 1024; // 500 KB
 
 function extraerPerfil(resp) {
   if (!resp || typeof resp !== "object") return null;
-  if (resp.profesional && typeof resp.profesional === "object") return resp.profesional;
-  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) return resp.data;
+  if (resp.profesional && typeof resp.profesional === "object") {
+    return resp.profesional;
+  }
+  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) {
+    return resp.data;
+  }
   return resp._id ? resp : null;
 }
 
@@ -54,7 +53,8 @@ async function iniciarPerfilOferente() {
   }
 
   if (usuarioLogueado.nombre && tituloBienvenida) {
-    tituloBienvenida.textContent = `¡Hola, ${usuarioLogueado.nombre}! Ayudá a los clientes a encontrarte`;
+    tituloBienvenida.textContent =
+      `¡Hola, ${usuarioLogueado.nombre}! Ayudá a los clientes a encontrarte`;
   }
 
   const idsUsuarioPosibles = new Set(
@@ -66,10 +66,12 @@ async function iniciarPerfilOferente() {
   const usuarioIdPrincipal = usuarioLogueado._id
     ? String(usuarioLogueado._id)
     : usuarioLogueado.id
-    ? String(usuarioLogueado.id)
-    : "";
+      ? String(usuarioLogueado.id)
+      : "";
 
-  let profesionalIdActual = usuarioLogueado.profesionalId ? String(usuarioLogueado.profesionalId) : null;
+  let profesionalIdActual = usuarioLogueado.profesionalId
+    ? String(usuarioLogueado.profesionalId)
+    : null;
 
   function mostrarAlerta(mensaje, tipo) {
     if (!alerta) return;
@@ -102,137 +104,17 @@ async function iniciarPerfilOferente() {
     if (inputContacto) inputContacto.disabled = cargando;
     if (inputFotoPerfil) inputFotoPerfil.disabled = cargando;
     if (btnSeleccionarTodo) btnSeleccionarTodo.disabled = cargando;
+
     document.querySelectorAll(".disp-check").forEach((cb) => {
       cb.disabled = cargando;
     });
 
     if (btnGuardar) {
       btnGuardar.disabled = cargando;
-      btnGuardar.textContent = cargando ? "CARGANDO PERFIL..." : "GUARDAR Y ACTIVAR PERFIL";
+      btnGuardar.textContent = cargando
+        ? "CARGANDO PERFIL..."
+        : "GUARDAR Y ACTIVAR PERFIL";
     }
-  }
-
-  if (!usuarioIdPrincipal) {
-    mostrarAlerta("No se pudo identificar el ID del usuario en la sesión actual.", "danger");
-  }
-
-  if (inputFotoPerfil) {
-    inputFotoPerfil.addEventListener("change", (event) => {
-      ocultarAlerta();
-      const archivo = event.target.files?.[0];
-
-      if (!archivo) {
-        fotoBase64Actual = "";
-        mostrarVistaPreviaFoto("");
-        return;
-      }
-
-      if (archivo.size > TAMANO_MAX_FOTO_BYTES) {
-        mostrarAlerta("La imagen supera los 500 KB. Elegí un archivo más liviano.", "danger");
-        inputFotoPerfil.value = "";
-        fotoBase64Actual = "";
-        mostrarVistaPreviaFoto("");
-        return;
-      }
-
-      const lector = new FileReader();
-      lector.onload = () => {
-        fotoBase64Actual = String(lector.result || "");
-        mostrarVistaPreviaFoto(fotoBase64Actual);
-      };
-      lector.onerror = () => {
-        mostrarAlerta("No se pudo leer la imagen seleccionada.", "danger");
-      };
-      lector.readAsDataURL(archivo);
-    });
-  }
-
-  if (btnSeleccionarTodo) {
-    btnSeleccionarTodo.addEventListener("click", () => {
-      const checks = Array.from(document.querySelectorAll(".disp-check"));
-      const todosMarcados = checks.length > 0 && checks.every((cb) => cb.checked);
-      checks.forEach((cb) => {
-        cb.checked = !todosMarcados;
-      });
-    });
-  }
-
-  if (formPerfil) {
-    formPerfil.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      ocultarAlerta();
-
-      if (!usuarioIdPrincipal) {
-        mostrarAlerta("Sesión inválida: falta el identificador del usuario.", "danger");
-        return;
-      }
-
-      const zona = inputZona ? inputZona.value.trim() : "";
-      const contacto = inputContacto ? inputContacto.value.trim() : "";
-      const digitosContacto = contacto.replace(/\D/g, "");
-      const disponibilidadSeleccionada = Array.from(
-        document.querySelectorAll(".disp-check:checked")
-      ).map((cb) => cb.value);
-
-      if (!zona) {
-        mostrarAlerta("Ingresá tu zona o ciudad de cobertura.", "danger");
-        inputZona?.focus();
-        return;
-      }
-
-      if (!contacto || digitosContacto.length < 8) {
-        mostrarAlerta("Ingresá un número de WhatsApp válido (al menos 8 dígitos).", "danger");
-        inputContacto?.focus();
-        return;
-      }
-
-      if (disponibilidadSeleccionada.length === 0) {
-        mostrarAlerta("Seleccioná al menos una franja horaria de disponibilidad semanal.", "danger");
-        return;
-      }
-
-      const payloadPerfil = {
-        usuario: usuarioIdPrincipal,
-        zona,
-        contacto,
-        disponibilidadSemanal: disponibilidadSeleccionada,
-        foto: fotoBase64Actual
-      };
-
-      try {
-        if (btnGuardar) {
-          btnGuardar.disabled = true;
-          btnGuardar.textContent = "Guardando perfil...";
-        }
-
-        const resultado = await profesionalesAPI.guardarPerfil(payloadPerfil);
-        const perfilGuardado = extraerPerfil(resultado);
-
-        if (perfilGuardado?._id) {
-          profesionalIdActual = String(perfilGuardado._id);
-          usuarioLogueado.profesionalId = perfilGuardado._id;
-          localStorage.setItem(STORAGE_KEYS.USUARIO, JSON.stringify(usuarioLogueado));
-        }
-
-        mostrarAlerta("¡Perfil guardado y activado correctamente! Redirigiendo a tu panel...", "success");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-        setTimeout(() => {
-          window.location.href = "panel-oferente.html";
-        }, 1000);
-      } catch (error) {
-        mostrarAlerta(
-          error.message || "No se pudo guardar el perfil. Verificá que el backend esté encendido.",
-          "danger"
-        );
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } finally {
-        if (btnGuardar) {
-          btnGuardar.disabled = false;
-          btnGuardar.textContent = "GUARDAR Y ACTIVAR PERFIL";
-        }
-      }
-    });
   }
 
   async function cargarPerfilExistente() {
@@ -272,7 +154,8 @@ async function iniciarPerfilOferente() {
         if (inputZona) inputZona.value = perfil.zona || "";
         if (inputContacto) inputContacto.value = perfil.contacto || "";
 
-        const fotoGuardada = perfil.foto || perfil.fotoPerfil || perfil.imagen || "";
+        const fotoGuardada =
+          perfil.foto || perfil.fotoPerfil || perfil.imagen || "";
         if (fotoGuardada) {
           fotoBase64Actual = fotoGuardada;
           mostrarVistaPreviaFoto(fotoGuardada);
@@ -297,6 +180,148 @@ async function iniciarPerfilOferente() {
     } finally {
       establecerEstadoCargando(false);
     }
+  }
+
+  if (!usuarioIdPrincipal) {
+    mostrarAlerta(
+      "No se pudo identificar el ID del usuario en la sesión actual.",
+      "danger"
+    );
+  }
+
+  if (inputFotoPerfil) {
+    inputFotoPerfil.addEventListener("change", (event) => {
+      ocultarAlerta();
+      const archivo = event.target.files?.[0];
+
+      if (!archivo) {
+        fotoBase64Actual = "";
+        mostrarVistaPreviaFoto("");
+        return;
+      }
+
+      if (archivo.size > TAMANO_MAX_FOTO_BYTES) {
+        mostrarAlerta(
+          "La imagen supera los 500 KB. Elegí un archivo más liviano.",
+          "danger"
+        );
+        inputFotoPerfil.value = "";
+        fotoBase64Actual = "";
+        mostrarVistaPreviaFoto("");
+        return;
+      }
+
+      const lector = new FileReader();
+      lector.onload = () => {
+        fotoBase64Actual = String(lector.result || "");
+        mostrarVistaPreviaFoto(fotoBase64Actual);
+      };
+      lector.onerror = () => {
+        mostrarAlerta("No se pudo leer la imagen seleccionada.", "danger");
+      };
+      lector.readAsDataURL(archivo);
+    });
+  }
+
+  if (btnSeleccionarTodo) {
+    btnSeleccionarTodo.addEventListener("click", () => {
+      const checks = Array.from(document.querySelectorAll(".disp-check"));
+      const todosMarcados = checks.length > 0 && checks.every((cb) => cb.checked);
+      checks.forEach((cb) => {
+        cb.checked = !todosMarcados;
+      });
+    });
+  }
+
+  if (formPerfil) {
+    formPerfil.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ocultarAlerta();
+
+      if (!usuarioIdPrincipal) {
+        mostrarAlerta(
+          "Sesión inválida: falta el identificador del usuario.",
+          "danger"
+        );
+        return;
+      }
+
+      const zona = inputZona ? inputZona.value.trim() : "";
+      const contacto = inputContacto ? inputContacto.value.trim() : "";
+      const digitosContacto = contacto.replace(/\D/g, "");
+      const disponibilidadSeleccionada = Array.from(
+        document.querySelectorAll(".disp-check:checked")
+      ).map((cb) => cb.value);
+
+      if (!zona) {
+        mostrarAlerta("Ingresá tu zona o ciudad de cobertura.", "danger");
+        inputZona?.focus();
+        return;
+      }
+
+      if (!contacto || digitosContacto.length < 8) {
+        mostrarAlerta(
+          "Ingresá un número de WhatsApp válido (al menos 8 dígitos).",
+          "danger"
+        );
+        inputContacto?.focus();
+        return;
+      }
+
+      if (disponibilidadSeleccionada.length === 0) {
+        mostrarAlerta(
+          "Seleccioná al menos una franja horaria de disponibilidad semanal.",
+          "danger"
+        );
+        return;
+      }
+
+      const payloadPerfil = {
+        usuario: usuarioIdPrincipal,
+        zona,
+        contacto,
+        disponibilidadSemanal: disponibilidadSeleccionada,
+        foto: fotoBase64Actual
+      };
+
+      try {
+        if (btnGuardar) {
+          btnGuardar.disabled = true;
+          btnGuardar.textContent = "Guardando perfil...";
+        }
+
+        const resultado = await profesionalesAPI.guardarPerfil(payloadPerfil);
+        const perfilGuardado = extraerPerfil(resultado);
+
+        if (perfilGuardado?._id) {
+          profesionalIdActual = String(perfilGuardado._id);
+          usuarioLogueado.profesionalId = perfilGuardado._id;
+          localStorage.setItem(STORAGE_KEYS.USUARIO, JSON.stringify(usuarioLogueado));
+        }
+
+        mostrarAlerta(
+          "¡Perfil guardado y activado correctamente! Redirigiendo a tu panel...",
+          "success"
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        setTimeout(() => {
+          window.location.href = "panel-oferente.html";
+        }, 1000);
+      } catch (error) {
+        mostrarAlerta(
+          error.message ||
+            "No se pudo guardar el perfil. Verificá que el backend esté encendido.",
+          "danger"
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } finally {
+        if (btnGuardar) {
+          btnGuardar.disabled = false;
+          btnGuardar.textContent = "GUARDAR Y ACTIVAR PERFIL";
+        }
+      }
+    });
   }
 
   await cargarPerfilExistente();

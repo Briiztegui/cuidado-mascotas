@@ -24,13 +24,13 @@ Proyecto 3- Media Pila
 
 ### 1. Requisitos previos
 - Tener instalado **Node.js** y **npm**.
-- Contar con una base de datos en **MongoDB** (local o MongoDB Atlas).
+- Contar con la cadena de conexión (`MONGODB_URI`) de la base de datos en MongoDB Atlas.
 
 ### 2. Clonar el proyecto e instalar dependencias
 Abrí una terminal y ejecutá:
 
 ```bash
-git clone [https://github.com/Briiztegui/cuidado-mascotas.git](https://github.com/Briiztegui/cuidado-mascotas.git)
+git clone https://github.com/Briiztegui/cuidado-mascotas.git
 cd cuidado-mascotas/Backend
 npm install
 ```

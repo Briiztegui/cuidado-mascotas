@@ -1,17 +1,19 @@
-/**
- * MÓDULO 7: Sistema de Reseñas y Estadísticas (Integrante 7)
- * - Cliente: habilita el formulario de reseña (1 a 5 estrellas + comentario) en mis-solicitudes.html SOLO si la solicitud está en estado 'completada'. Envía con resenasAPI.crear().
- * - Oferente: carga y muestra las reseñas recibidas (resenasAPI.listarPorProfesional) y las estadísticas del panel (estadisticasAPI.obtenerPorProfesional).
- */
+//MÓDULO 7: Reseñas y Estadísticas (Ludmi)
 
 import { STORAGE_KEYS } from "./config.js";
-import { resenasAPI, solicitudesAPI, estadisticasAPI, profesionalesAPI } from "./api.js";
+import {
+  resenasAPI,
+  solicitudesAPI,
+  estadisticasAPI,
+  profesionalesAPI
+} from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 
-// Datos de la URL (compatible con ?solicitud=&profesional= y ?solicitudId=&profesionalId=)
+// 1. PARÁMETROS, SESIÓN Y REFERENCIAS DEL DOM
 const params = new URLSearchParams(window.location.search);
 const solicitudId = params.get("solicitud") || params.get("solicitudId") || "";
-const profesionalIdUrl = params.get("profesional") || params.get("profesionalId") || "";
+const profesionalIdUrl =
+  params.get("profesional") || params.get("profesionalId") || "";
 
 function obtenerUsuarioActivo() {
   const desdeGuard = typeof obtenerUsuario === "function" ? obtenerUsuario() : null;
@@ -37,6 +39,8 @@ const textoMensaje = document.getElementById("mensaje");
 // Contenedor de panel-oferente.html (vista profesional)
 const seccionOferente = document.getElementById("seccion-estadisticas-resenas");
 
+
+// 2. FUNCIONES AUXILIARES
 function escaparHTML(texto) {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
@@ -65,19 +69,41 @@ async function obtenerEstadisticasProfesional(profesionalId) {
   throw new Error("No está disponible el método de estadísticas en api.js.");
 }
 
-// Chequear que la sesión sea de cliente, haya referencia y la solicitud esté completada (sin duplicar)
+async function obtenerIdProfesionalLogueado() {
+  if (usuarioGuardado?.profesionalId) return String(usuarioGuardado.profesionalId);
+  if (!usuarioId) return "";
+
+  const respProfesionales = await profesionalesAPI.listar();
+  const listaProfesionales = Array.isArray(respProfesionales)
+    ? respProfesionales
+    : respProfesionales?.profesionales || respProfesionales?.data || [];
+
+  const miPerfil = listaProfesionales.find(
+    (prof) => obtenerId(prof.usuario) === usuarioId
+  );
+
+  return obtenerId(miPerfil);
+}
+
+// 3. RESEÑAS (VISTA CLIENTE)
 async function verificarPermisoResena() {
   if (!botonEnviar) return false;
 
   if (!usuarioId || (usuarioGuardado?.rol && usuarioGuardado.rol !== "cliente")) {
     botonEnviar.disabled = true;
-    setMensajeResena("Solo los clientes con sesión iniciada pueden dejar una reseña.", true);
+    setMensajeResena(
+      "Solo los clientes con sesión iniciada pueden dejar una reseña.",
+      true
+    );
     return false;
   }
 
   if (!solicitudId || !profesionalIdUrl) {
     botonEnviar.disabled = true;
-    setMensajeResena("Faltan datos de la sesión o de la solicitud para dejar una reseña.", true);
+    setMensajeResena(
+      "Faltan datos de la sesión o de la solicitud para dejar una reseña.",
+      true
+    );
     return false;
   }
 
@@ -161,7 +187,11 @@ async function enviarResena(event) {
 
     await resenasAPI.crear(payload);
 
-    setMensajeResena("¡Reseña enviada con éxito! Gracias por compartir tu experiencia.", false);
+    setMensajeResena(
+      "¡Reseña enviada con éxito! Gracias por compartir tu experiencia.",
+      false
+    );
+
     if (formResena) {
       formResena.reset();
     } else if (inputComentario) {
@@ -185,29 +215,15 @@ if (botonEnviar) {
   }
 }
 
-// Buscar el id del perfil profesional asociado a este usuario
-async function obtenerIdProfesionalLogueado() {
-  if (usuarioGuardado?.profesionalId) return String(usuarioGuardado.profesionalId);
-  if (!usuarioId) return "";
 
-  const respProfesionales = await profesionalesAPI.listar();
-  const listaProfesionales = Array.isArray(respProfesionales)
-    ? respProfesionales
-    : respProfesionales?.profesionales || respProfesionales?.data || [];
-
-  const miPerfil = listaProfesionales.find(
-    (prof) => obtenerId(prof.usuario) === usuarioId
-  );
-
-  return obtenerId(miPerfil);
-}
-
-// Armar las tarjetas de reseñas en el panel del oferente
+// 4. ESTADÍSTICAS Y RESEÑAS (VISTA OFERENTE)
 function renderizarResenas(resenas) {
   const contenedor = document.getElementById("listaResenasOferente");
   if (!contenedor) return;
 
-  const lista = Array.isArray(resenas) ? resenas : resenas?.resenas || resenas?.data || [];
+  const lista = Array.isArray(resenas)
+    ? resenas
+    : resenas?.resenas || resenas?.data || [];
 
   if (lista.length === 0) {
     contenedor.innerHTML = `<p class="text-muted mb-0">Todavía no recibiste reseñas de clientes.</p>`;
@@ -218,7 +234,9 @@ function renderizarResenas(resenas) {
     .map((resena) => {
       const puntajeNum = Math.max(0, Math.min(5, Number(resena.puntaje || 0)));
       const estrellas = "★".repeat(puntajeNum) + "☆".repeat(5 - puntajeNum);
-      const fecha = resena.fecha ? new Date(resena.fecha).toLocaleDateString("es-AR") : "";
+      const fecha = resena.fecha
+        ? new Date(resena.fecha).toLocaleDateString("es-AR")
+        : "";
       const nombreCliente = resena.cliente?.nombre || "Cliente";
       const comentarioTexto = resena.comentario || "Sin comentario adicional.";
 
@@ -236,7 +254,6 @@ function renderizarResenas(resenas) {
     .join("");
 }
 
-// Traer estadísticas y reseñas del profesional al entrar al panel
 async function cargarPanelEstadisticasYResenas() {
   const alerta = document.getElementById("alertaStats");
 

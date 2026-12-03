@@ -23,8 +23,27 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cors());
 app.use(express.static(frontendPath));
 
-const DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI;
 
+const DIAS_SEMANA = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado"
+];
+
+const TRANSICIONES = {
+  pendiente: ["aceptada", "rechazada"],
+  aceptada: ["completada"],
+  rechazada: [],
+  completada: []
+};
+
+// 1. FUNCIONES AUXILIARES
 function esFechaServicioValida(fecha) {
   if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
     return false;
@@ -59,22 +78,17 @@ function servicioTieneDiaDisponible(diasDisponibles = [], nombreDia = "") {
   });
 }
 
-const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI;
+// Datos mal enviados son error del pedido (400)
+const codigoDeError = (error) =>
+  error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
 
-// ==========================================
-// 1. CONEXIÓN A MONGODB
-// ==========================================
+// 2. CONEXIÓN A MONGODB
 mongoose
   .connect(MONGODB_URI)
   .then(() => console.log("Conectado a MongoDB"))
   .catch((err) => console.error("Error conectando a MongoDB:", err));
 
-// ==========================================
-// 2. ENDPOINTS
-// ==========================================
-
-// Auth
+// 3. ENDPOINTS - AUTH
 app.post("/api/auth/registro", async (req, res) => {
   try {
     const { nombre, email, password, rol } = req.body;
@@ -126,7 +140,7 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// Profesionales
+// 4. ENDPOINTS - PROFESIONALES
 app.get("/api/profesionales", async (req, res) => {
   try {
     const { zona, disponibilidad } = req.query;
@@ -134,7 +148,9 @@ app.get("/api/profesionales", async (req, res) => {
     if (zona) filtro.zona = new RegExp(zona, "i");
     if (disponibilidad) filtro.disponibilidadSemanal = disponibilidad;
 
-    const profesionales = await Profesional.find(filtro).select("-contacto").populate("usuario", "nombre email");
+    const profesionales = await Profesional.find(filtro)
+      .select("-contacto")
+      .populate("usuario", "nombre email");
     res.json(profesionales);
   } catch (error) {
     console.error("Error en GET /api/profesionales:", error);
@@ -148,7 +164,9 @@ app.get("/api/profesionales/:id", async (req, res) => {
     if (!profesional) return res.status(404).json({ mensaje: "Profesional no encontrado" });
 
     const servicios = await Servicio.find({ profesional: profesional._id });
-    const resenas = await Resena.find({ profesional: req.params.id }).populate("cliente", "nombre").sort({ fecha: -1 });
+    const resenas = await Resena.find({ profesional: req.params.id })
+      .populate("cliente", "nombre")
+      .sort({ fecha: -1 });
 
     res.json({ profesional, servicios, resenas });
   } catch (error) {
@@ -177,7 +195,7 @@ app.post("/api/profesionales", async (req, res) => {
   }
 });
 
-// Servicios
+// 5. ENDPOINTS - SERVICIOS
 app.get("/api/servicios", async (req, res) => {
   try {
     const { categoria, precioMax, estrellasMin, profesional } = req.query;
@@ -295,23 +313,11 @@ app.delete("/api/servicios/:id", async (req, res) => {
   }
 });
 
-// Solicitudes
-const TRANSICIONES = {
-  pendiente: ["aceptada", "rechazada"],
-  aceptada: ["completada"],
-  rechazada: [],
-  completada: []
-};
-
-// Datos mal enviados son error del pedido (400); lo inesperado es error de la cocina (500).
-const codigoDeError = (error) =>
-  error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
-
+// 6. ENDPOINTS - SOLICITUDES
 app.post("/api/solicitudes", async (req, res) => {
-
   try {
     const { servicio: servicioId, cliente: clienteId, descripcion, diaFranja } = req.body;
-    
+
     const cliente = await Usuario.findById(clienteId);
     if (!cliente || cliente.rol !== "cliente") {
       return res.status(403).json({ mensaje: "Solo los clientes pueden solicitar servicios." });
@@ -363,7 +369,7 @@ app.get("/api/solicitudes/profesional/:id", async (req, res) => {
 
 app.put("/api/solicitudes/:id/estado", async (req, res) => {
   try {
-        const { estado } = req.body;
+    const { estado } = req.body;
 
     if (!Object.keys(TRANSICIONES).includes(estado)) {
       return res.status(400).json({ mensaje: "Estado inválido." });
@@ -377,7 +383,9 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
 
       const fechaServicio = obtenerFechaServicio(solicitud);
       if (!fechaServicio) {
-        return res.status(409).json({ mensaje: "No se puede aceptar la solicitud porque no tiene un día válido." });
+        return res.status(409).json({
+          mensaje: "No se puede aceptar la solicitud porque no tiene un día válido."
+        });
       }
 
       if (solicitud.estado === "aceptada") {
@@ -441,7 +449,9 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
           { _id: solicitud.servicio },
           { $pull: { fechasBloqueadas: fechaServicio } }
         );
-        return res.status(409).json({ mensaje: "La solicitud cambió mientras se intentaba aceptar." });
+        return res.status(409).json({
+          mensaje: "La solicitud cambió mientras se intentaba aceptar."
+        });
       }
 
       return res.json(solicitudActualizada);
@@ -453,7 +463,9 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
     }
 
     if (!TRANSICIONES[solicitud.estado].includes(estado)) {
-      return res.status(409).json({ mensaje: `No se puede pasar de "${solicitud.estado}" a "${estado}".` });
+      return res.status(409).json({
+        mensaje: `No se puede pasar de "${solicitud.estado}" a "${estado}".`
+      });
     }
 
     solicitud.estado = estado;
@@ -461,7 +473,8 @@ app.put("/api/solicitudes/:id/estado", async (req, res) => {
     res.json(solicitud);
   } catch (error) {
     res.status(codigoDeError(error)).json({ error: error.message });
-  }});
+  }
+});
 
 app.get("/api/solicitudes/cliente/:id", async (req, res) => {
   try {
@@ -506,7 +519,7 @@ app.get("/api/solicitudes/pendientes", async (req, res) => {
   }
 });
 
-// Reseñas y Estadísticas
+// 7. ENDPOINTS - RESEÑAS Y ESTADÍSTICAS
 app.post("/api/resenas", async (req, res) => {
   try {
     const { solicitud, profesional, cliente, puntaje, comentario } = req.body;
@@ -540,7 +553,9 @@ app.post("/api/resenas", async (req, res) => {
 
 app.get("/api/resenas/profesional/:id", async (req, res) => {
   try {
-    const resenas = await Resena.find({ profesional: req.params.id }).populate("cliente", "nombre").sort({ fecha: -1 });
+    const resenas = await Resena.find({ profesional: req.params.id })
+      .populate("cliente", "nombre")
+      .sort({ fecha: -1 });
     res.json(resenas);
   } catch (error) {
     res.status(500).json({ error: error.message });

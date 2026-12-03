@@ -1,4 +1,6 @@
-/* estilos generales de huellitas para acompañar a bootstrap */
+/* =========================================================
+   VARIABLES Y ESTILOS GENERALES DE HUELLITAS
+   ========================================================= */
 :root {
   --color-crema: #e8cfadea;
   --color-naranja: #EC802B;
@@ -23,7 +25,12 @@ body {
   font-family: var(--fuente-principal);
 }
 
-h1, h2, h3, h4, .titulo-huellitas, .font-brand {
+h1,
+h2,
+h3,
+h4,
+.titulo-huellitas,
+.font-brand {
   font-family: var(--fuente-titulos);
   color: var(--color-texto);
 }
@@ -44,8 +51,10 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
   background-color: var(--color-naranja) !important;
 }
 
-#navbar.navbar-huellitas {
+#navbar.navbar-huellitas,
+.navbar-huellitas {
   background-color: rgba(77, 163, 154, 0.836) !important;
+  border-bottom: 2px solid var(--color-crema);
 }
 
 #navbar .navbar-brand {
@@ -68,11 +77,6 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 #navbar .card,
 #navbar .form-control {
   border: initial;
-}
-
-.navbar-huellitas {
-  background-color: #ffffff;
-  border-bottom: 2px solid var(--color-crema);
 }
 
 .logo-navbar,
@@ -159,7 +163,6 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
   border-color: var(--color-naranja);
   color: #ffffff;
 }
-
 
 .btn-mascotas,
 .btn-naranja-huellitas {
@@ -387,6 +390,10 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
   gap: 4px;
 }
 
+.of-campo-editando {
+  border: 2px solid var(--color-amarillo) !important;
+}
+
 /* =========================================================
    SOLICITUDES, RESEÑAS Y ESTADÍSTICAS
    ========================================================= */
@@ -473,8 +480,4 @@ h1, h2, h3, h4, .titulo-huellitas, .font-brand {
 .estrellas label:hover ~ label,
 .estrellas input:checked ~ label {
   color: var(--color-amarillo);
-}
-
-.of-campo-editando {
-  border: 2px solid #EDC55B !important;
 }

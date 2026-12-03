@@ -1,3 +1,5 @@
+//MÓDULO 7: Reseñas y Estadísticas(Ludmi)
+
 import { estadisticasAPI, profesionalesAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 
@@ -23,8 +25,11 @@ async function resolverProfesionalId() {
   if (!usuarioId) return "";
 
   const lista = await profesionalesAPI.listar();
-  const arr = Array.isArray(lista) ? lista : lista?.profesionales || lista?.data || [];
+  const arr = Array.isArray(lista)
+    ? lista
+    : lista?.profesionales || lista?.data || [];
   const prof = arr.find((p) => obtenerId(p.usuario) === usuarioId);
+
   return obtenerId(prof);
 }
 
@@ -35,7 +40,8 @@ async function cargarEstadisticas() {
     const profesionalId = await resolverProfesionalId();
     if (!profesionalId) {
       if (mensajeEl) {
-        mensajeEl.textContent = "Completá tu perfil de oferente para ver tus estadísticas.";
+        mensajeEl.textContent =
+          "Completá tu perfil de oferente para ver tus estadísticas.";
       }
       return;
     }

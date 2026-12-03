@@ -1,15 +1,14 @@
-/**
- * MÓDULO 4: Gestión de servicios del oferente.
- */
+// =========================================================
+// MÓDULO 4: Gestión de Servicios del Oferente
+// =========================================================
 
 import { STORAGE_KEYS } from "./config.js";
 import { profesionalesAPI, serviciosAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 
-// ========================================
-// VARIABLES
-// ========================================
-
+// =========================================================
+// 1. VARIABLES Y SELECTORES DEL DOM
+// =========================================================
 const usuarioLogueado = obtenerUsuario();
 
 let profesionalIdActual = usuarioLogueado?.profesionalId
@@ -20,10 +19,6 @@ let serviciosCache = [];
 let servicioSeleccionado = null;
 let fechaCalendario = new Date();
 let servicioEditandoId = null;
-
-// ========================================
-// SELECTORES DEL DOM
-// ========================================
 
 const formularioServicio = document.getElementById("formularioServicio");
 const nombreServicio = document.getElementById("nombreServicio");
@@ -47,10 +42,9 @@ const camposEditables = [
   categoria
 ];
 
-// ========================================
-// FUNCIONES
-// ========================================
-
+// =========================================================
+// 2. HELPERS Y PERFIL DEL OFERENTE
+// =========================================================
 function mostrarAlerta(mensaje, tipo = "info") {
   if (!alertaServicios) {
     window.alert(mensaje);
@@ -68,10 +62,24 @@ function ocultarAlerta() {
 }
 
 function formatearCategoria(valor) {
-  const clave = String(valor || "").trim().toLowerCase();
+  const clave = String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    clave === "guarderia" ||
+    clave === "guarderia / cuidado" ||
+    clave === "guarderia / cuidados" ||
+    clave === "cuidado" ||
+    clave === "cuidados"
+  ) {
+    return "Guardería / Cuidado";
+  }
+
   const categorias = {
     paseo: "Paseo",
-    guarderia: "Pet sitting / Guardería",
     veterinaria: "Veterinaria"
   };
 
@@ -90,8 +98,12 @@ function obtenerRutaPerfilOferente() {
 
 function extraerPerfil(resp) {
   if (!resp || typeof resp !== "object") return null;
-  if (resp.profesional && typeof resp.profesional === "object") return resp.profesional;
-  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) return resp.data;
+  if (resp.profesional && typeof resp.profesional === "object") {
+    return resp.profesional;
+  }
+  if (resp.data && typeof resp.data === "object" && !Array.isArray(resp.data)) {
+    return resp.data;
+  }
   return resp._id ? resp : null;
 }
 
@@ -257,6 +269,9 @@ async function exigirPerfilProfesional() {
   return true;
 }
 
+// =========================================================
+// 3. SERVICIOS Y CALENDARIO DE DISPONIBILIDAD
+// =========================================================
 function actualizarMensajeVacio() {
   if (!mensajeSinServicios) return;
   mensajeSinServicios.classList.toggle("d-none", serviciosCache.length > 0);
@@ -274,6 +289,9 @@ function normalizarServicio(servicio) {
   };
 }
 
+function limpiarFormulario() {
+  formularioServicio?.reset();
+}
 
 function crearTarjetaServicio(servicio) {
   const columna = document.createElement("div");
@@ -498,12 +516,11 @@ async function cargarMisServicios() {
     renderizarServicios(propios);
   } catch (error) {
     console.error("Error al cargar los servicios del oferente:", error);
-    mostrarAlerta(`No se pudieron cargar tus servicios: ${error.message}`, "warning");
+    mostrarAlerta(
+      `No se pudieron cargar tus servicios: ${error.message}`,
+      "warning"
+    );
   }
-}
-
-function limpiarFormulario() {
-  formularioServicio?.reset();
 }
 
 function mostrarCalendario() {
@@ -643,10 +660,9 @@ function mostrarCalendario() {
   calendario.appendChild(grilla);
 }
 
-// ========================================
-// EVENTOS
-// ========================================
-
+// =========================================================
+// 4. EVENTOS E INICIALIZACIÓN
+// =========================================================
 formularioServicio?.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   ocultarAlerta();
@@ -658,12 +674,17 @@ formularioServicio?.addEventListener("submit", async (evento) => {
   const usuarioId = usuarioLogueado?._id ?? usuarioLogueado?.id ?? null;
 
   if (!profesionalId && !usuarioId) {
-    mostrarAlerta("Iniciá sesión como oferente para publicar un servicio.", "danger");
+    mostrarAlerta(
+      "Iniciá sesión como oferente para publicar un servicio.",
+      "danger"
+    );
     return;
   }
 
   const diasSeleccionados = Array.from(
-    document.querySelectorAll('#contenedorDiasServicio input[name="diasDisponibles"]:checked')
+    document.querySelectorAll(
+      '#contenedorDiasServicio input[name="diasDisponibles"]:checked'
+    )
   ).map((input) => input.value);
 
   const payload = {
@@ -705,8 +726,9 @@ formularioServicio?.addEventListener("submit", async (evento) => {
 
     renderizarServicios(serviciosCache);
     limpiarFormulario();
+
     camposEditables.forEach((campo) => {
-    campo.classList.remove("of-campo-editando");
+      campo.classList.remove("of-campo-editando");
     });
 
     if (btnPublicar) {
@@ -718,10 +740,6 @@ formularioServicio?.addEventListener("submit", async (evento) => {
     if (btnPublicar) btnPublicar.disabled = false;
   }
 });
-
-// ========================================
-// INICIALIZACIÓN
-// ======================================
 
 (async () => {
   const tienePerfil = await exigirPerfilProfesional();

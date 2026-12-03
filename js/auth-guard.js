@@ -1,174 +1,188 @@
-/**
- * MÓDULO 2: Seguridad de Rutas y Navbar Dinámico (Integrante 2)
- * - Verifica si hay sesión activa en localStorage. Si no hay, redirige a index.html.
- * - Valida el rol del usuario: si un 'cliente' intenta entrar por URL a una página de 'oferente' (o viceversa), lo bloquea y redirige automáticamente.
- * - Renderiza dinámicamente las opciones del Navbar según el rol y maneja el botón de Cerrar Sesión.
- */
+//MÓDULO 2: Seguridad de Rutas y Navbar Dinámico (Ari)
 
 import { STORAGE_KEYS } from "./config.js";
 
 // Guardamos la raíz del proyecto para construir rutas relativas seguras.
 const RAIZ = new URL("../", import.meta.url).href;
 
-// RUTAS: Lo que no esté especificado acá es público para cualquiera.
+// RUTAS
 const PAGINAS = {
-	"explorar-cliente.html": "cliente",
-	"mis-solicitudes.html": "cliente",
-	"panel-oferente.html": "oferente",
-	"perfil-oferente.html": "oferente"
+  "explorar-cliente.html": "cliente",
+  "mis-solicitudes.html": "cliente",
+  "panel-oferente.html": "oferente",
+  "perfil-oferente.html": "oferente"
 };
 
 const LOGIN = "index.html";
 
 // A dónde envía según su rol
 const PANEL = {
-	oferente: "html/panel-oferente.html",
-	cliente: "html/explorar-cliente.html"
+  oferente: "html/panel-oferente.html",
+  cliente: "html/explorar-cliente.html"
 };
 
 const PERFIL_OFERENTE = "html/perfil-oferente.html";
 
-// Botones de la navbar según el rol
 const MENUS = {
-	oferente: [
-		{ texto: "Mi panel", href: PANEL.oferente },
-		{ texto: "Mi perfil", href: PERFIL_OFERENTE }
-	],
-	cliente: [
-		{ texto: "Explorar", href: PANEL.cliente },
-		{ texto: "Mis solicitudes", href: "html/mis-solicitudes.html" }
-	]
+  oferente: [
+    { texto: "Mi panel", href: PANEL.oferente },
+    { texto: "Mi perfil", href: PERFIL_OFERENTE }
+  ],
+  cliente: [
+    { texto: "Explorar", href: PANEL.cliente },
+    { texto: "Mis solicitudes", href: "html/mis-solicitudes.html" }
+  ]
 };
 
-// Lee el usuario guardado; si hay algún problema retorna null.
 function leerUsuarioGuardado() {
-	try {
-		const raw = localStorage.getItem(STORAGE_KEYS.USUARIO);
-		return raw ? JSON.parse(raw) : null;
-	} catch {
-		return null;
-	}
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.USUARIO);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 }
 
-// Retorna el usuario solo si tiene un rol válido.
 export function obtenerUsuario() {
-	const usuario = leerUsuarioGuardado();
-	return usuario && PANEL[usuario.rol] ? usuario : null;
+  const usuario = leerUsuarioGuardado();
+  return usuario && PANEL[usuario.rol] ? usuario : null;
 }
 
-// Retorna el token si existe; si no, null.
 export function obtenerToken() {
-	const token = STORAGE_KEYS.TOKEN && localStorage.getItem(STORAGE_KEYS.TOKEN);
-	return token || leerUsuarioGuardado()?.token || null;
+  const token = STORAGE_KEYS.TOKEN && localStorage.getItem(STORAGE_KEYS.TOKEN);
+  return token || leerUsuarioGuardado()?.token || null;
 }
 
-// Cierra la sesión actual.
 export function cerrarSesion() {
-	if (STORAGE_KEYS.TOKEN) localStorage.removeItem(STORAGE_KEYS.TOKEN);
-	localStorage.removeItem(STORAGE_KEYS.USUARIO);
-	window.location.replace(RAIZ + LOGIN);
+  if (STORAGE_KEYS.TOKEN) localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.USUARIO);
+  window.location.replace(RAIZ + LOGIN);
 }
 
 // Retorna en qué página te encontrás.
 function paginaActual() {
-	return window.location.pathname.split("/").pop() || LOGIN;
+  return window.location.pathname.split("/").pop() || LOGIN;
 }
 
-// A dónde tiene que ir el usuario: oferente sin perfil va a completarlo.
+// A dónde tiene que ir el usuario. oferente sin perfil va a completarlo.
 function destinoDe(usuario) {
-	return usuario.rol === "oferente" && !usuario.profesionalId
-		? PERFIL_OFERENTE
-		: PANEL[usuario.rol];
+  return usuario.rol === "oferente" && !usuario.profesionalId
+    ? PERFIL_OFERENTE
+    : PANEL[usuario.rol];
 }
 
-// Analiza situaciones para dejarte acceder a la app.
 function protegerPagina() {
-	const usuario = obtenerUsuario();
-	const actual = paginaActual();
-	const acceso = PAGINAS[actual] || "publico";
+  const usuario = obtenerUsuario();
+  const actual = paginaActual();
+  const acceso = PAGINAS[actual] || "publico";
 
-	// No tenés sesión y querés ingresar a una página protegida. Te lleva al login.
-	if (acceso !== "publico" && !usuario) {
-		window.location.replace(RAIZ + LOGIN);
-		return false;
-	}
+  // No tenés sesión y querés ingresar a una página protegida. Te lleva al login.
+  if (acceso !== "publico" && !usuario) {
+    window.location.replace(RAIZ + LOGIN);
+    return false;
+  }
 
-	// Entraste a una página que no es la de tu rol; te redirecciona.
-	if (acceso !== "publico" && usuario.rol !== acceso) {
-		window.location.replace(RAIZ + PANEL[usuario.rol]);
-		return false;
-	}
+  // Entraste a una página que no es la de tu rol; te redirecciona.
+  if (acceso !== "publico" && usuario.rol !== acceso) {
+    window.location.replace(RAIZ + PANEL[usuario.rol]);
+    return false;
+  }
 
-	// Oferente sin perfil profesional que quiere entrar al panel: va a perfil-oferente.html.
-	if (usuario && usuario.rol === "oferente" && !usuario.profesionalId && actual === "panel-oferente.html") {
-		window.location.replace(RAIZ + PERFIL_OFERENTE);
-		return false;
-	}
+  // Oferente sin perfil profesional que quiere entrar al panel, va a perfil-oferente.html.
+  if (
+    usuario &&
+    usuario.rol === "oferente" &&
+    !usuario.profesionalId &&
+    actual === "panel-oferente.html"
+  ) {
+    window.location.replace(RAIZ + PERFIL_OFERENTE);
+    return false;
+  }
 
-	// Si ya estás logueado y vas al login, te redirecciona a tu panel o a completar perfil.
-	if (usuario && actual === LOGIN) {
-		window.location.replace(RAIZ + destinoDe(usuario));
-		return false;
-	}
+  // Si ya estás logueado y vas al login, te redirecciona a tu panel o a completar perfil.
+  if (usuario && actual === LOGIN) {
+    window.location.replace(RAIZ + destinoDe(usuario));
+    return false;
+  }
 
-	return true;
-}
-
-// Arma el menú superior según el rol del usuario.
-function renderNavbar() {
-	const usuario = obtenerUsuario();
-	if (!usuario) return;
-
-	let nav = document.getElementById("navbar");
-	if (!nav) {
-		nav = document.createElement("nav");
-		nav.id = "navbar";
-		const contenedor = document.getElementById("navbarContainer");
-		if (contenedor) {
-			contenedor.appendChild(nav);
-		} else {
-			document.body.prepend(nav);
-		}
-	}
-
-	const rol = usuario.rol;
-	const links = MENUS[rol]
-		.map((item) => {
-			const activo = item.href.endsWith("/" + paginaActual()) ? " active" : "";
-			return `<li class="nav-item"><a class="nav-link fw-semibold${activo}" href="${RAIZ + item.href}">${item.texto}</a></li>`;
-		})
-		.join("");
-
-	nav.className = "navbar navbar-expand-lg navbar-dark navbar-huellitas";
-	nav.innerHTML = `
-		<div class="container">
-			<a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="${RAIZ + PANEL[rol]}">
-				<img src="${RAIZ}imagenes/huellitas.jpeg" alt="Logo Huellitas" class="navbar-logo rounded-circle object-fit-cover flex-shrink-0" onerror="this.style.display='none'">
-				<span>Huellitas</span>
-			</a>
-			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal">
-				<span class="navbar-toggler-icon"></span>
-			</button>
-			<div class="collapse navbar-collapse" id="menu-principal">
-				<ul class="navbar-nav me-auto">${links}</ul>
-				<span class="navbar-text me-3">Hola, ${escaparHTML(usuario.nombre || "")} <small class="text-white-50">(${rol})</small></span>
-				<button id="btn-logout" type="button" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-			</div>
-		</div>`;
-
-	const btnLogout = document.getElementById("btn-logout");
-	if (btnLogout) btnLogout.addEventListener("click", cerrarSesion);
+  return true;
 }
 
 // Convierte texto común a seguro para HTML.
 function escaparHTML(texto) {
-	const div = document.createElement("div");
-	div.textContent = texto;
-	return div.innerHTML;
+  const div = document.createElement("div");
+  div.textContent = texto;
+  return div.innerHTML;
+}
+
+// Arma el menú superior según el rol del usuario.
+function renderNavbar() {
+  const usuario = obtenerUsuario();
+  if (!usuario) return;
+
+  let nav = document.getElementById("navbar");
+  if (!nav) {
+    nav = document.createElement("nav");
+    nav.id = "navbar";
+    const contenedor = document.getElementById("navbarContainer");
+    if (contenedor) {
+      contenedor.appendChild(nav);
+    } else {
+      document.body.prepend(nav);
+    }
+  }
+
+  const rol = usuario.rol;
+  const links = MENUS[rol]
+    .map((item) => {
+      const activo = item.href.endsWith("/" + paginaActual()) ? " active" : "";
+      return `
+        <li class="nav-item">
+          <a class="nav-link fw-semibold${activo}" href="${RAIZ + item.href}">${item.texto}</a>
+        </li>
+      `;
+    })
+    .join("");
+
+  nav.className = "navbar navbar-expand-lg navbar-dark navbar-huellitas";
+  nav.innerHTML = `
+    <div class="container">
+      <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="${RAIZ + PANEL[rol]}">
+        <img
+          src="${RAIZ}imagenes/huellitas.jpeg"
+          alt="Logo Huellitas"
+          class="navbar-logo rounded-circle object-fit-cover flex-shrink-0"
+          onerror="this.style.display='none'"
+        >
+        <span>Huellitas</span>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#menu-principal"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu-principal">
+        <ul class="navbar-nav me-auto">${links}</ul>
+        <span class="navbar-text me-3">
+          Hola, ${escaparHTML(usuario.nombre || "")}
+          <small class="text-white-50">(${rol})</small>
+        </span>
+        <button id="btn-logout" type="button" class="btn btn-outline-light btn-sm">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  `;
+
+  const btnLogout = document.getElementById("btn-logout");
+  if (btnLogout) btnLogout.addEventListener("click", cerrarSesion);
 }
 
 // Revisa si podés ingresar a la app; si podés, crea el menú.
 if (protegerPagina()) {
-	renderNavbar();
-	document.documentElement.style.visibility = "";
+  renderNavbar();
+  document.documentElement.style.visibility = "";
 }

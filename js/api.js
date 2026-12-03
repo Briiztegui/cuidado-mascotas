@@ -1,22 +1,15 @@
-/**
- * CAPA DE COMUNICACIÓN CON EL BACKEND / API REST (Base para todo el equipo)
- * - Centraliza todas las peticiones HTTP (fetch) hacia los endpoints del servidor generado con IA.
- * - Adjunta automáticamente el token de autorización en los headers y maneja los errores del servidor.
- * - Contiene los objetos listos para importar en cada módulo: authAPI, profesionalesAPI, serviciosAPI, solicitudesAPI, resenasAPI y estadisticasAPI.
- * - Uso: import { serviciosAPI } from "./api.js";
- */
-
+//CAPA DE COMUNICACIÓN CON EL BACKEND / API REST (Base para todo el equipo)
 import { CONFIG } from "./config.js";
 
 async function peticionApi(endpoint, opciones = {}) {
   const url = `${CONFIG.API_URL}${endpoint}`;
 
   const configFetch = {
+    ...opciones,
     headers: {
       "Content-Type": "application/json",
       ...(opciones.headers || {})
-    },
-    ...opciones
+    }
   };
 
   const respuesta = await fetch(url, configFetch);
@@ -31,16 +24,28 @@ async function peticionApi(endpoint, opciones = {}) {
 
 export const authAPI = {
   registro: (payload) =>
-    peticionApi("/auth/registro", { method: "POST", body: JSON.stringify(payload) }),
+    peticionApi("/auth/registro", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
   login: (payload) =>
-    peticionApi("/auth/login", { method: "POST", body: JSON.stringify(payload) })
+    peticionApi("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    })
 };
 
 export const profesionalesAPI = {
   guardarPerfil: (payload) =>
-    peticionApi("/profesionales", { method: "POST", body: JSON.stringify(payload) }),
+    peticionApi("/profesionales", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
   crearOActualizar: (payload) =>
-    peticionApi("/profesionales", { method: "POST", body: JSON.stringify(payload) }),
+    peticionApi("/profesionales", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
   obtenerPorId: (id) =>
     peticionApi(`/profesionales/${id}`),
   listar: (queryString = "") =>
@@ -73,7 +78,10 @@ export const serviciosAPI = {
 
 export const solicitudesAPI = {
   crear: (payload) =>
-    peticionApi("/solicitudes", { method: "POST", body: JSON.stringify(payload) }),
+    peticionApi("/solicitudes", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
   listarPorCliente: (clienteId) =>
     peticionApi(`/solicitudes/cliente/${clienteId}`),
   listarPorProfesional: (profesionalId) =>
@@ -87,7 +95,10 @@ export const solicitudesAPI = {
 
 export const resenasAPI = {
   crear: (payload) =>
-    peticionApi("/resenas", { method: "POST", body: JSON.stringify(payload) }),
+    peticionApi("/resenas", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
   listarPorProfesional: (profesionalId) =>
     peticionApi(`/resenas/profesional/${profesionalId}`)
 };

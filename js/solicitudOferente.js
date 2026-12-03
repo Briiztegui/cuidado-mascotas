@@ -1,7 +1,12 @@
+/**
+ * MÓDULO 6: Gestión de Solicitudes Recibidas por el Oferente (Alex)
+ */
+
 import { solicitudesAPI, profesionalesAPI } from "./api.js";
 import { obtenerUsuario } from "./auth-guard.js";
 import { STORAGE_KEYS } from "./config.js";
 
+// 1. CONSTANTES, ESTADO Y REFERENCIAS DEL DOM
 const ACCIONES_POR_ESTADO = {
   pendiente: [
     { estado: "aceptada", texto: "Aceptar", clase: "btn-outline-success" },
@@ -22,6 +27,7 @@ const alerta = document.getElementById("alertaSolicitudesOferente");
 let solicitudes = [];
 let estadoFiltroActual = "todas";
 
+// 2. FUNCIONES AUXILIARES
 const esc = (texto) => {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
@@ -104,6 +110,7 @@ async function resolverProfesionalId(usuario) {
   return "";
 }
 
+// 3. RENDERIZADO DE SOLICITUDES
 const renderizarTarjetaOferente = (solicitud) => {
   const id = obtenerId(solicitud);
   const estado = solicitud.estado || "pendiente";
@@ -164,7 +171,9 @@ const pintar = () => {
   const filtradas =
     estadoFiltroActual === "todas"
       ? solicitudes
-      : solicitudes.filter((item) => (item.estado || "pendiente") === estadoFiltroActual);
+      : solicitudes.filter(
+          (item) => (item.estado || "pendiente") === estadoFiltroActual
+        );
 
   if (!filtradas.length) {
     const msg =
@@ -178,6 +187,7 @@ const pintar = () => {
   contenedor.innerHTML = filtradas.map(renderizarTarjetaOferente).join("");
 };
 
+// 4. EVENTOS E INICIALIZACIÓN
 function configurarFiltrosEstado() {
   document.querySelectorAll(".filtro-estado").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -206,7 +216,10 @@ function configurarAccionesEstado() {
     const nuevoEstado = boton.dataset.estado;
     if (!id || !nuevoEstado) return;
 
-    if (nuevoEstado === "rechazada" && !window.confirm("¿Seguro que querés rechazar esta solicitud?")) {
+    if (
+      nuevoEstado === "rechazada" &&
+      !window.confirm("¿Seguro que querés rechazar esta solicitud?")
+    ) {
       return;
     }
 
@@ -220,11 +233,17 @@ function configurarAccionesEstado() {
         obtenerId(item) === id ? { ...item, estado: nuevoEstado } : item
       );
       pintar();
-      mostrarMensaje(`La solicitud ahora está en estado "${nuevoEstado}".`, "success");
+      mostrarMensaje(
+        `La solicitud ahora está en estado "${nuevoEstado}".`,
+        "success"
+      );
     } catch (error) {
       boton.disabled = false;
       boton.textContent = textoOriginal;
-      mostrarMensaje(error.message || "No se pudo actualizar el estado.", "danger");
+      mostrarMensaje(
+        error.message || "No se pudo actualizar el estado.",
+        "danger"
+      );
     }
   });
 }
@@ -237,7 +256,10 @@ async function iniciarVistaOferente() {
 
   if (usuario.rol !== "oferente") {
     contenedor.innerHTML = "";
-    mostrarMensaje("Esta vista es exclusiva para cuentas de oferente.", "warning");
+    mostrarMensaje(
+      "Esta vista es exclusiva para cuentas de oferente.",
+      "warning"
+    );
     return;
   }
 
@@ -256,7 +278,9 @@ async function iniciarVistaOferente() {
 
   try {
     const data = await solicitudesAPI.listarPorProfesional(profesionalId);
-    solicitudes = Array.isArray(data) ? data : data?.solicitudes || data?.data || [];
+    solicitudes = Array.isArray(data)
+      ? data
+      : data?.solicitudes || data?.data || [];
     solicitudes.sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
     pintar();
   } catch (error) {
