@@ -20,6 +20,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../css/estilo.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   </head>
   <body>
     <!-- Contenedor para el navbar dinámico -->
@@ -37,13 +38,62 @@
               placeholder="Buscar por servicio, profesional o mascota..."
               aria-label="Buscar servicios o profesionales"
             />
-            <button type="submit" class="btn btn-pet-primary px-4">
+            <button type="submit" class="btn btn-pet-primary fw-semibold px-4">
               Buscar
             </button>
           </div>
         </form>
       </div>
     </section>
+    <!-- bienvenida: tarjetas y grilla de Bootstrap -->
+<section class="container mb-4">
+  <h1 class="cl-saludo h2 mb-1">Hola, <span id="clNombre">bienvenida</span> 🐾</h1>
+  <p class="text-secondary mb-4">Encontrá a alguien de confianza para cuidar a tu mascota.</p>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="card cl-mini rounded-4 h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="cl-icono cl-fondo-naranja rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div>
+            <strong>Profesionales de confianza</strong>
+            <div class="small text-secondary">Cuidadores con perfil y servicios claros.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card cl-mini rounded-4 h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="cl-icono cl-fondo-turquesa rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0">
+            <i class="bi bi-whatsapp"></i>
+          </div>
+          <div>
+            <strong>Contacto directo</strong>
+            <div class="small text-secondary">El WhatsApp aparece cuando aceptan tu solicitud.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card cl-mini rounded-4 h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="cl-icono cl-fondo-amarillo rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="bi bi-star-fill"></i>
+          </div>
+          <div>
+            <strong>Reseñas reales</strong>
+            <div class="small text-secondary">Solo opinan clientes con servicios completados.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
     <main class="container pb-5">
       <!-- Cards de los filtros -->
@@ -119,7 +169,7 @@
               <button type="button" id="btnLimpiarFiltros" class="btn btn-pet-outline">
                 Limpiar filtros
               </button>
-              <button type="submit" id="btnAplicarFiltros" class="btn btn-pet-primary">
+              <button type="submit" id="btnAplicarFiltros" class="btn btn-pet-primary fw-semibold">
                 Aplicar filtros
               </button>
             </div>
@@ -152,7 +202,7 @@
           <p class="text-muted mb-3">
             Probá ampliar el precio máximo, bajar las estrellas mínimas o limpiar los filtros.
           </p>
-          <button type="button" id="btnLimpiarDesdeVacio" class="btn btn-pet-primary">
+          <button type="button" id="btnLimpiarDesdeVacio" class="btn btn-pet-primary fw-semibold">
             Restablecer filtros
           </button>
         </div>
@@ -165,6 +215,10 @@
         aria-label="Resultados de servicios y profesionales"
       ></section>
     </main>
+    <!-- pie de pagina -->
+<footer class="cl-pie text-center text-white py-3 mt-4">
+  Huellitas 🐾 En buenas manos
+</footer>
 
     <!-- Modal para leer las reseñas del profesional -->
     <div
@@ -222,5 +276,13 @@
     <script type="module" src="../js/auth-guard.js"></script>
     <script type="module" src="../js/buscador-cliente.js"></script>
     <script type="module" src="../js/solicitudes.js"></script>
+    <script type="module">
+      // le pongo el primer nombre del usuario al saludo
+      import { obtenerUsuario } from "../js/auth-guard.js";
+      const usuario = obtenerUsuario();
+      if (usuario && usuario.nombre) {
+        document.getElementById("clNombre").textContent = usuario.nombre.split(" ")[0];
+      }
+    </script>
   </body>
 </html>

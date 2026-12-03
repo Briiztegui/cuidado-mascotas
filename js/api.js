@@ -55,6 +55,11 @@ export const serviciosAPI = {
       method: "POST",
       body: JSON.stringify(payload)
     }),
+  actualizar: (id, datos) =>
+    peticionApi(`/servicios/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(datos)
+    }),
   actualizarDisponibilidad: (id, payload) =>
     peticionApi(`/servicios/${id}/disponibilidad`, {
       method: "PUT",
